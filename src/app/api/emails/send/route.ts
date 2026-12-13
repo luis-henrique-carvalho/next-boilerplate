@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { withObservability } from "@/lib/observability/api-route.server";
+import { logger, maskEmail } from "@/lib/observability/logger.server";
 import { resend } from "@/lib/resend";
 import { getCurrentSession } from "@/lib/session.server";
 
@@ -14,10 +16,12 @@ const sendEmailSchema = z.object({
   html: z.string().min(1).optional(),
 });
 
-/**
- * Authenticated utility endpoint to send transactional emails via Resend.
- */
-export async function POST(req: Request) {
+function maskRecipients(to: string | string[]): string[] {
+  const list = Array.isArray(to) ? to : [to];
+  return list.map((recipient) => maskEmail(recipient));
+}
+
+async function handlePost(req: Request) {
   const session = await getCurrentSession();
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -44,6 +48,7 @@ export async function POST(req: Request) {
     );
   }
 
+  const maskedTo = maskRecipients(parsed.data.to);
   try {
     const from = process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
     const data = await resend.emails.send({
@@ -53,9 +58,42 @@ export async function POST(req: Request) {
       html: parsed.data.html || "<p>Hello from NotebookAi!</p>",
     });
 
+    if (data.error) {
+      logger.error(
+        {
+          userId: session.user.id,
+          to: maskedTo,
+          errorName: data.error.name,
+          errorMessage: data.error.message,
+        },
+        "Email send returned Resend error",
+      );
+    } else {
+      logger.info(
+        {
+          userId: session.user.id,
+          to: maskedTo,
+          emailId: data.data?.id ?? null,
+        },
+        "Email sent via API",
+      );
+    }
+
     return NextResponse.json(data);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : "Unknown error";
+    logger.error(
+      { err, userId: session.user.id, to: maskedTo },
+      "Failed to send email via API",
+    );
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
+
+/**
+ * Authenticated utility endpoint to send transactional emails via Resend.
+ */
+export const POST = withObservability(handlePost, {
+  route: "/api/emails/send",
+  source: "email",
+});

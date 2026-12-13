@@ -21,6 +21,7 @@ vi.mock("@/lib/storage/s3-http.server", () => ({
     mockStreamStorageObjectResponse(...args),
 }));
 
+import { logger } from "@/lib/observability/logger.server";
 import { GET } from "./route";
 
 describe("GET /api/storage/avatar/[...key]", () => {
@@ -92,9 +93,52 @@ describe("GET /api/storage/avatar/[...key]", () => {
     );
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("x-request-id")).toBeTruthy();
     expect(response.headers.get("Content-Type")).toBe("image/png");
     expect(response.headers.get("Cache-Control")).toBe(
       "public, max-age=31536000, immutable",
     );
+  });
+
+  it("propagates incoming x-request-id and reports unhandled errors via withObservability", async () => {
+    const errorSpy = vi.spyOn(logger, "error");
+    mockStreamStorageObjectResponse.mockResolvedValueOnce(
+      new Response(new Uint8Array([1]), { status: 200 }),
+    );
+
+    const okResponse = await GET(
+      new Request("http://localhost/api/storage/avatar/usr_1/avatar.png", {
+        headers: { "x-request-id": "req-avatar-1" },
+      }),
+      {
+        params: Promise.resolve({ key: ["usr_1", "avatar.png"] }),
+      },
+    );
+    expect(okResponse.headers.get("x-request-id")).toBe("req-avatar-1");
+
+    mockStreamStorageObjectResponse.mockRejectedValueOnce(
+      new Error("Stream boom"),
+    );
+
+    await expect(
+      GET(
+        new Request("http://localhost/api/storage/avatar/usr_1/avatar.png", {
+          headers: { "x-request-id": "req-avatar-err" },
+        }),
+        {
+          params: Promise.resolve({ key: ["usr_1", "avatar.png"] }),
+        },
+      ),
+    ).rejects.toThrow("Stream boom");
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        source: "storage",
+        route: "/api/storage/avatar/[...key]",
+        requestId: "req-avatar-err",
+      }),
+      "Server error captured",
+    );
+    errorSpy.mockRestore();
   });
 });

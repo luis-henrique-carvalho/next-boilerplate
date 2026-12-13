@@ -39,3 +39,15 @@ _Avoid_: Attachment (unless domain-specific), Blob record
 **BackgroundJob**:
 A durable, step-based asynchronous Inngest workflow (such as email delivery or LLM inference) triggered by an authenticated server boundary or scheduled cron.
 _Avoid_: Cron script, Queue item alone
+
+**ObservabilityProvider**:
+The configured telemetry backend mode (`none`, `otel`, or `sentry`) governing tracing, structured logging sinks, and client error reporting.
+_Avoid_: Monitoring driver, APM adapter
+
+**CorrelationContext**:
+Request- and job-scoped execution metadata (`requestId`, `traceId`, `spanId`, **User** identifier, and **Locale**) propagated across HTTP boundaries and **BackgroundJob** invocations.
+_Avoid_: Trace bag, Log context alone
+
+**ClientErrorReport**:
+A sanitized, size-bounded browser failure payload emitted by client error boundaries and forwarded to the active **ObservabilityProvider**.
+_Avoid_: Crash dump, Frontend log

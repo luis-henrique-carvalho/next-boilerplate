@@ -28,6 +28,7 @@ vi.mock("@/features/billing/server/billing.server", async () => {
   };
 });
 
+import { logger } from "@/lib/observability/logger.server";
 import {
   createCheckoutAction,
   openBillingPortalAction,
@@ -87,7 +88,8 @@ describe("billing.actions", () => {
     });
   });
 
-  it("maps BillingError codes cleanly in createCheckoutAction", async () => {
+  it("maps BillingError codes cleanly in createCheckoutAction without error logging", async () => {
+    const errorSpy = vi.spyOn(logger, "error");
     mockGetCurrentSession.mockResolvedValueOnce({
       user: { id: "usr_1", email: "ada@example.com", name: "Ada" },
     });
@@ -99,6 +101,34 @@ describe("billing.actions", () => {
       ok: false,
       errorCode: "PRICE_NOT_CONFIGURED",
     });
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it("logs unexpected non-BillingError failures in createCheckoutAction and returns GENERIC", async () => {
+    const errorSpy = vi.spyOn(logger, "error");
+    mockGetCurrentSession.mockResolvedValueOnce({
+      user: { id: "usr_1", email: "ada@example.com", name: "Ada" },
+    });
+    const unexpected = new Error("Unexpected DB outage");
+    mockCreateCheckoutSessionForUser.mockRejectedValueOnce(unexpected);
+
+    await expect(createCheckoutAction({ interval: "year" })).resolves.toEqual({
+      ok: false,
+      errorCode: "GENERIC",
+    });
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: unexpected,
+        userId: "usr_1",
+        tags: expect.objectContaining({
+          action: "createCheckoutAction",
+          interval: "year",
+        }),
+      }),
+      "Server error captured",
+    );
+    errorSpy.mockRestore();
   });
 
   it("maps ALREADY_SUBSCRIBED error code in createCheckoutAction", async () => {
@@ -156,5 +186,30 @@ describe("billing.actions", () => {
       userId: "usr_1",
       locale: "en",
     });
+  });
+
+  it("logs unexpected non-BillingError failures in openBillingPortalAction and returns GENERIC", async () => {
+    const errorSpy = vi.spyOn(logger, "error");
+    mockGetCurrentSession.mockResolvedValueOnce({
+      user: { id: "usr_1", email: "ada@example.com", name: "Ada" },
+    });
+    const unexpected = new Error("Portal crash");
+    mockCreatePortalSessionForUser.mockRejectedValueOnce(unexpected);
+
+    await expect(openBillingPortalAction()).resolves.toEqual({
+      ok: false,
+      errorCode: "GENERIC",
+    });
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: unexpected,
+        userId: "usr_1",
+        tags: expect.objectContaining({
+          action: "openBillingPortalAction",
+        }),
+      }),
+      "Server error captured",
+    );
+    errorSpy.mockRestore();
   });
 });

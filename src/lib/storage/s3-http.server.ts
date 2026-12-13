@@ -1,7 +1,9 @@
 import "server-only";
 
 import type { S3Client } from "@aws-sdk/client-s3";
+import { logger } from "@/lib/observability/logger.server";
 import {
+  isS3NotFoundError,
   readStorageObjectWithMeta,
   type StoredObjectResult,
 } from "./s3-storage.server";
@@ -15,7 +17,15 @@ export async function loadStorageObjectSafe(
 ): Promise<StoredObjectResult | null> {
   try {
     return await readStorageObjectWithMeta(key, overrideClient);
-  } catch {
+  } catch (error) {
+    if (isS3NotFoundError(error)) {
+      logger.debug({ err: error, key }, "Storage object not found");
+    } else {
+      logger.warn(
+        { err: error, key },
+        "Unexpected error loading storage object",
+      );
+    }
     return null;
   }
 }

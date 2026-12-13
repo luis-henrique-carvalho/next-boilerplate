@@ -9,6 +9,7 @@ import {
   createUserPresignedUpload,
   uploadUserAvatar,
 } from "@/features/profile/server/profile-avatar.server";
+import { reportServerError } from "@/lib/observability/error-reporter.server";
 import { getCurrentSession } from "@/lib/session.server";
 import {
   ImageValidationError,
@@ -72,6 +73,11 @@ export async function uploadAvatarAction(
     if (error instanceof ImageValidationError) {
       return { ok: false, errorCode: error.code };
     }
+    await reportServerError(error, {
+      source: "profile-action",
+      userId: session.user.id,
+      tags: { action: "uploadAvatarAction" },
+    });
     return { ok: false, errorCode: "GENERIC" };
   }
 }
@@ -102,7 +108,18 @@ export async function createPresignedUploadAction(
       ...parsed.data,
     });
     return { ok: true, ...result };
-  } catch {
+  } catch (error) {
+    await reportServerError(error, {
+      source: "profile-action",
+      userId: session.user.id,
+      tags: {
+        action: "createPresignedUploadAction",
+        folder: parsed.data.folder,
+      },
+      extra: {
+        folder: parsed.data.folder,
+      },
+    });
     return { ok: false, errorCode: "GENERIC" };
   }
 }

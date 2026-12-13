@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
 import { Link } from "@/i18n/navigation";
+import { reportClientError } from "@/lib/observability/client-reporter";
 
 export interface LocalizedErrorFallbackProps {
   error: Error & { digest?: string };
@@ -33,8 +34,8 @@ export function LocalizedErrorFallback({
   const t = useTranslations("Errors");
 
   useEffect(() => {
-    console.error(error);
-  }, [error]);
+    reportClientError(error, { scope, digest: error.digest });
+  }, [error, scope]);
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-muted/30 px-4 py-12">

@@ -12,6 +12,7 @@ import {
   type BillingErrorCode,
 } from "@/features/billing/server/billing.server";
 import { resolveAppLocale } from "@/i18n/routing";
+import { reportServerError } from "@/lib/observability/error-reporter.server";
 import { getCurrentSession } from "@/lib/session.server";
 
 export type BillingActionErrorCode =
@@ -51,6 +52,17 @@ export async function createCheckoutAction(
     if (error instanceof BillingError) {
       return { ok: false, errorCode: error.code };
     }
+    await reportServerError(error, {
+      source: "billing-action",
+      userId: session.user.id,
+      tags: {
+        action: "createCheckoutAction",
+        interval: parsed.data.interval,
+      },
+      extra: {
+        interval: parsed.data.interval,
+      },
+    });
     return { ok: false, errorCode: "GENERIC" };
   }
 }
@@ -76,6 +88,13 @@ export async function openBillingPortalAction(): Promise<BillingRedirectResult> 
     if (error instanceof BillingError) {
       return { ok: false, errorCode: error.code };
     }
+    await reportServerError(error, {
+      source: "billing-action",
+      userId: session.user.id,
+      tags: {
+        action: "openBillingPortalAction",
+      },
+    });
     return { ok: false, errorCode: "GENERIC" };
   }
 }

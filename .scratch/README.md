@@ -38,3 +38,11 @@ Execution index for `.scratch/` specs and vertical-slice tickets, preserving `<f
 | Order | Spec | Branch | Depends On | Tickets |
 |---|---|---|---|---|
 | 6 | [production-readiness](./production-readiness/spec.md) | `feat/production-readiness` | `stripe-billing` #01 (final Drizzle schema before generating migrations) | [01](./production-readiness/issues/01-error-boundaries-and-legal-pages.md), [02](./production-readiness/issues/02-seo-robots-sitemap-and-metadata.md), [03](./production-readiness/issues/03-drizzle-migrations-and-readme.md) |
+
+---
+
+## Wave 4 — Structured Observability *(foundation #01 first, then parallel #02–#06)*
+
+| Order | Spec | Branch | Depends On | Tickets |
+|---|---|---|---|---|
+| 7 | [observability](./observability/spec.md) | `feat/observability` | `production-readiness` | [01](./observability/issues/01-observability-core-logger-and-correlation.md), [02](./observability/issues/02-client-error-reporting-and-ingestion-api.md), [03](./observability/issues/03-local-otel-docker-profile-and-docs.md), [04](./observability/issues/04-auth-email-health-and-db-observability.md), [05](./observability/issues/05-billing-and-s3-observability.md), [06](./observability/issues/06-inngest-and-ai-correlation.md) |

@@ -6,9 +6,9 @@ import {
   runAiInferenceJob,
   sendWelcomeEmailJob,
 } from "@/lib/inngest/functions";
+import { withObservability } from "@/lib/observability/api-route.server";
 
-// Create an API route that serves Inngest functions
-export const { GET, POST, PUT } = serve({
+const inngestHandlers = serve({
   client: inngest,
   functions: [
     sendWelcomeEmailJob,
@@ -17,3 +17,16 @@ export const { GET, POST, PUT } = serve({
     runAiInferenceJob,
   ],
 });
+
+const inngestRouteOptions = {
+  route: "/api/inngest",
+  source: "inngest",
+} as const;
+
+// Create an API route that serves Inngest functions with request observability
+export const GET = withObservability(inngestHandlers.GET, inngestRouteOptions);
+export const POST = withObservability(
+  inngestHandlers.POST,
+  inngestRouteOptions,
+);
+export const PUT = withObservability(inngestHandlers.PUT, inngestRouteOptions);
