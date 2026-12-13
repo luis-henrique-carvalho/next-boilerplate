@@ -23,9 +23,12 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
+import { getConfiguredTrialDays } from "@/features/billing/billing.plans";
+import { PricingSection } from "@/features/billing/components/pricing-section";
 import { LandingHeader } from "@/features/landing/components/landing-header";
 import { Link } from "@/i18n/navigation";
 import { resolveAppLocale } from "@/i18n/routing";
+import { getCurrentSession } from "@/lib/session.server";
 
 const PREVIEW_ROWS = [
   { key: "sources", icon: FileTextIcon },
@@ -53,10 +56,12 @@ export default async function LocaleHomePage({
   const { locale } = await params;
   setRequestLocale(resolveAppLocale(locale));
 
-  const [tCommon, tLanding] = await Promise.all([
+  const [tCommon, tLanding, session] = await Promise.all([
     getTranslations("Common"),
     getTranslations("Landing"),
+    getCurrentSession(),
   ]);
+  const trialDays = getConfiguredTrialDays();
 
   const currentYear = new Date().getFullYear();
 
@@ -205,7 +210,12 @@ export default async function LocaleHomePage({
           </div>
         </section>
 
-        <section className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 md:pb-20">
+        <PricingSection
+          trialDays={trialDays}
+          isAuthenticated={Boolean(session)}
+        />
+
+        <section className="mx-auto w-full max-w-6xl px-4 py-16 sm:px-6 md:py-20">
           <Card className="bg-muted/40">
             <CardHeader className="items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex max-w-xl flex-col gap-2">

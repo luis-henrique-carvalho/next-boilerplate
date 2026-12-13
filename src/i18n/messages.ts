@@ -1,6 +1,7 @@
 import type common from "../../messages/en/common.json";
 import type landing from "../../messages/en/landing.json";
 import type auth from "../../messages/en/auth.json";
+import type billing from "../../messages/en/billing.json";
 import type dashboard from "../../messages/en/dashboard.json";
 import type profile from "../../messages/en/profile.json";
 import type { AppLocale } from "./routing";
@@ -13,6 +14,7 @@ export const MESSAGE_NAMESPACES = {
   Common: "common",
   Landing: "landing",
   Auth: "auth",
+  Billing: "billing",
   Dashboard: "dashboard",
   Profile: "profile",
 } as const;
@@ -23,6 +25,7 @@ export interface Messages {
   Common: typeof common;
   Landing: typeof landing;
   Auth: typeof auth;
+  Billing: typeof billing;
   Dashboard: typeof dashboard;
   Profile: typeof profile;
 }

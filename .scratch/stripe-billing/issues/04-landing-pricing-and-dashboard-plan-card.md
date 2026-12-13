@@ -4,9 +4,9 @@
 
 **Blocked by:** 02: Stripe Checkout & Customer Portal Server Functions + /billing Page
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Landing page `/[locale]` displays localized `Free` and `Pro` Pricing cards with an interactive Monthly/Annual toggle and conditional Free Trial highlight
-- [ ] Authenticated `/[locale]/dashboard` renders a localized current `Plan` summary card reflecting live `Subscription` / trial status and linking to `/[locale]/billing`
-- [ ] All Pricing and Dashboard plan strings are localized in `en` and `pt-BR` with full key parity
-- [ ] Playwright E2E verifies Pricing toggle and Dashboard plan card rendering with zero horizontal overflow on desktop and mobile in both locales
+- [x] Landing page `/[locale]` displays localized `Free` and `Pro` Pricing cards with an interactive Monthly/Annual toggle and conditional Free Trial highlight
+- [x] Authenticated `/[locale]/dashboard` renders a localized current `Plan` summary card reflecting live `Subscription` / trial status and linking to `/[locale]/billing`
+- [x] All Pricing and Dashboard plan strings are localized in `en` and `pt-BR` with full key parity
+- [x] Playwright E2E verifies Pricing toggle and Dashboard plan card rendering with zero horizontal overflow on desktop and mobile in both locales

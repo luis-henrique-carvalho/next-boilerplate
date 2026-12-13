@@ -5,6 +5,7 @@ import {
   CheckCircle2Icon,
   CircleUserRoundIcon,
   ClockIcon,
+  CreditCardIcon,
   EllipsisVerticalIcon,
   LogOutIcon,
 } from "lucide-react";
@@ -51,6 +52,7 @@ export function NavUser({ user }: { user: SessionUser }) {
   const { isMobile } = useSidebar();
   const router = useRouter();
   const t = useTranslations("Dashboard");
+  const tCommon = useTranslations("Common");
   const tErrors = useTranslations("Auth.errors");
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -155,6 +157,10 @@ export function NavUser({ user }: { user: SessionUser }) {
               <DropdownMenuItem onClick={() => router.push("/profile")}>
                 <CircleUserRoundIcon aria-hidden="true" />
                 {t("sidebar.account")}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push("/billing")}>
+                <CreditCardIcon aria-hidden="true" />
+                {tCommon("nav.billing")}
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

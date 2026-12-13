@@ -44,7 +44,11 @@ function buildRequest(
 
 describe("classifyLocalizedRoute", () => {
   it("exposes explicit protected and guest-only route groups", () => {
-    expect(PROTECTED_ROUTE_PREFIXES).toEqual(["/dashboard", "/profile"]);
+    expect(PROTECTED_ROUTE_PREFIXES).toEqual([
+      "/dashboard",
+      "/profile",
+      "/billing",
+    ]);
     expect(GUEST_ONLY_ROUTES).toEqual([
       "/sign-in",
       "/sign-up",
@@ -59,6 +63,14 @@ describe("classifyLocalizedRoute", () => {
       kind: "protected",
     });
     expect(classifyLocalizedRoute("/pt-BR/dashboard/notes")).toEqual({
+      locale: "pt-BR",
+      kind: "protected",
+    });
+    expect(classifyLocalizedRoute("/en/billing")).toEqual({
+      locale: "en",
+      kind: "protected",
+    });
+    expect(classifyLocalizedRoute("/pt-BR/billing")).toEqual({
       locale: "pt-BR",
       kind: "protected",
     });

@@ -1,5 +1,8 @@
 import Stripe from "stripe";
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY || "", {
+const apiKey =
+  process.env.STRIPE_SECRET_KEY?.trim() || "sk_test_placeholder_not_configured";
+
+export const stripe = new Stripe(apiKey, {
   typescript: true,
 });

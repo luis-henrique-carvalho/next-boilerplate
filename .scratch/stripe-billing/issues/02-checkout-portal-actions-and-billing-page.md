@@ -4,10 +4,10 @@
 
 **Blocked by:** 01: Billing Schema, Server Plan Catalog & Entitlement Queries
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Unauthenticated `/api/checkout/stripe` stub is retired in favor of authenticated `createCheckoutAction` and `openBillingPortalAction` Server Functions
-- [ ] `createCheckoutAction` grants Free Trial (`trial_period_days`) only when `STRIPE_TRIAL_DAYS > 0` and the `User` has `!trialUsed`, using localized `/${locale}/billing` success/cancel return URLs
-- [ ] `openBillingPortalAction` opens a Stripe Billing Portal session for users with an existing `stripeCustomerId` and handles users without a customer record cleanly
-- [ ] `/[locale]/billing` is protected by `proxy.ts` + `(app)` layout, linked from `AppSidebar` and `NavUser`, and fully localized in `en` and `pt-BR`
-- [ ] Server Action tests (with mocked Stripe), component tests, and Playwright E2E redirect/render tests pass
+- [x] Unauthenticated `/api/checkout/stripe` stub is retired in favor of authenticated `createCheckoutAction` and `openBillingPortalAction` Server Functions
+- [x] `createCheckoutAction` grants Free Trial (`trial_period_days`) only when `STRIPE_TRIAL_DAYS > 0` and the `User` has `!trialUsed`, using localized `/${locale}/billing` success/cancel return URLs
+- [x] `openBillingPortalAction` opens a Stripe Billing Portal session for users with an existing `stripeCustomerId` and handles users without a customer record cleanly
+- [x] `/[locale]/billing` is protected by `proxy.ts` + `(app)` layout, linked from `AppSidebar` and `NavUser`, and fully localized in `en` and `pt-BR`
+- [x] Server Action tests (with mocked Stripe), component tests, and Playwright E2E redirect/render tests pass

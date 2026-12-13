@@ -1,0 +1,94 @@
+{
+  "metadata": {
+    "title": "Billing & Plans — NotebookAi",
+    "description": "Manage your subscription plan, free trial, and Stripe billing portal."
+  },
+  "title": "Billing & Plans",
+  "subtitle": "Manage your subscription, trial status, and payment details.",
+  "currentPlan": {
+    "heading": "Current plan",
+    "description": "Your active workspace tier and billing status.",
+    "planLabel": "Plan",
+    "statusLabel": "Status",
+    "intervalLabel": "Billing cycle",
+    "renewalLabel": "Current period ends",
+    "trialEndsLabel": "Free trial ends",
+    "cancelNotice": "Your subscription will cancel at the end of the current period.",
+    "manageButton": "Manage subscription",
+    "openingPortal": "Opening portal...",
+    "upgradeLink": "Manage plan"
+  },
+  "plans": {
+    "free": {
+      "name": "Free",
+      "description": "Essential tools for personal workspaces and getting started.",
+      "priceMonthly": "$0",
+      "priceAnnual": "$0",
+      "period": "/month",
+      "ctaGuest": "Get started",
+      "ctaAuth": "Current plan",
+      "features": {
+        "f1": "Verified account & session security",
+        "f2": "Localized EN & PT-BR workspace",
+        "f3": "Up to 3 active notebooks"
+      }
+    },
+    "pro": {
+      "name": "Pro",
+      "description": "Full power for growing teams and unlimited workflows.",
+      "priceMonthly": "$19",
+      "priceAnnual": "$190",
+      "periodMonth": "/month",
+      "periodYear": "/year",
+      "annualSavings": "2 months free",
+      "trialBadge": "{days}-day free trial",
+      "trialEligibleNote": "Includes a {days}-day free trial. Cancel anytime before it ends.",
+      "trialUsedNote": "Free trial already used on this account.",
+      "ctaUpgrade": "Upgrade to Pro",
+      "ctaStartTrial": "Start {days}-day free trial",
+      "ctaGuest": "Start with Pro",
+      "ctaAuth": "Manage in Billing",
+      "redirecting": "Redirecting to Stripe..."
+    }
+  },
+  "billingToggle": {
+    "monthly": "Monthly",
+    "annual": "Annual"
+  },
+  "pricing": {
+    "heading": "Simple, transparent pricing",
+    "subtitle": "Start free and upgrade when you need more capacity.",
+    "badge": "Pricing"
+  },
+  "statuses": {
+    "free": "Free",
+    "trialing": "Trialing",
+    "active": "Active",
+    "past_due": "Past due",
+    "canceled": "Canceled",
+    "incomplete": "Incomplete",
+    "incomplete_expired": "Expired",
+    "unpaid": "Unpaid",
+    "paused": "Paused"
+  },
+  "intervals": {
+    "month": "Monthly",
+    "year": "Annual"
+  },
+  "banners": {
+    "checkoutSuccessTitle": "Subscription updated",
+    "checkoutSuccessDescription": "Your checkout completed. If your plan status is still syncing, refresh in a few seconds.",
+    "checkoutCanceledTitle": "Checkout canceled",
+    "checkoutCanceledDescription": "No charges were made. You can upgrade whenever you are ready."
+  },
+  "errors": {
+    "UNAUTHORIZED": "Please sign in to manage billing.",
+    "INVALID_INPUT": "Invalid billing interval selected.",
+    "PRICE_NOT_CONFIGURED": "Stripe pricing is not configured on the server yet.",
+    "NO_STRIPE_CUSTOMER": "No Stripe customer record exists for this account yet.",
+    "ALREADY_SUBSCRIBED": "You already have an active Pro subscription. Use Manage subscription to make changes.",
+    "STRIPE_CHECKOUT_FAILED": "Could not start Stripe Checkout. Please try again.",
+    "STRIPE_PORTAL_FAILED": "Could not open the Stripe Customer Portal.",
+    "GENERIC": "Something went wrong with billing. Please try again."
+  }
+}

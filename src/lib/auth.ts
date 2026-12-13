@@ -8,6 +8,7 @@ import {
   sendVerificationEmailMessage,
 } from "@/features/auth/server/auth-emails.server";
 import { runBeforeUserDeleteCleanup } from "@/features/auth/server/user-delete-cleanup.server";
+import "@/features/billing/server/billing.server";
 
 export type AuthDatabase = typeof db;
 
@@ -37,6 +38,9 @@ export function createAuth(database: AuthDatabase = db) {
       process.env.NEXT_PUBLIC_APP_URL ||
       "http://localhost:3000",
     secret: process.env.BETTER_AUTH_SECRET,
+    rateLimit: {
+      enabled: process.env.PLAYWRIGHT_TEST !== "1",
+    },
     database: drizzleAdapter(database, {
       provider: "pg",
       schema,

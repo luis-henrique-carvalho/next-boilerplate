@@ -1,0 +1,94 @@
+{
+  "metadata": {
+    "title": "Assinatura e Planos — NotebookAi",
+    "description": "Gerencie seu plano de assinatura, teste grátis e portal de cobrança Stripe."
+  },
+  "title": "Assinatura e Planos",
+  "subtitle": "Gerencie sua assinatura, status do teste grátis e dados de pagamento.",
+  "currentPlan": {
+    "heading": "Plano atual",
+    "description": "Seu plano ativo e status de cobrança no espaço de trabalho.",
+    "planLabel": "Plano",
+    "statusLabel": "Status",
+    "intervalLabel": "Ciclo de cobrança",
+    "renewalLabel": "Fim do período atual",
+    "trialEndsLabel": "Fim do teste grátis",
+    "cancelNotice": "Sua assinatura será cancelada ao final do período atual.",
+    "manageButton": "Gerenciar assinatura",
+    "openingPortal": "Abrindo portal...",
+    "upgradeLink": "Gerenciar plano"
+  },
+  "plans": {
+    "free": {
+      "name": "Gratuito",
+      "description": "Recursos essenciais para espaços pessoais e primeiros passos.",
+      "priceMonthly": "$0",
+      "priceAnnual": "$0",
+      "period": "/mês",
+      "ctaGuest": "Começar grátis",
+      "ctaAuth": "Plano atual",
+      "features": {
+        "f1": "Conta verificada e segurança de sessão",
+        "f2": "Interface localizada em EN e PT-BR",
+        "f3": "Até 3 cadernos ativos"
+      }
+    },
+    "pro": {
+      "name": "Pro",
+      "description": "Potência completa para fluxos avançados e uso sem limites.",
+      "priceMonthly": "$19",
+      "priceAnnual": "$190",
+      "periodMonth": "/mês",
+      "periodYear": "/ano",
+      "annualSavings": "2 meses grátis",
+      "trialBadge": "{days} dias grátis",
+      "trialEligibleNote": "Inclui {days} dias de teste grátis. Cancele antes do término sem cobrança.",
+      "trialUsedNote": "Teste grátis já utilizado nesta conta.",
+      "ctaUpgrade": "Fazer upgrade para Pro",
+      "ctaStartTrial": "Iniciar teste de {days} dias",
+      "ctaGuest": "Começar com Pro",
+      "ctaAuth": "Gerenciar em Assinatura",
+      "redirecting": "Redirecionando para o Stripe..."
+    }
+  },
+  "billingToggle": {
+    "monthly": "Mensal",
+    "annual": "Anual"
+  },
+  "pricing": {
+    "heading": "Preços simples e transparentes",
+    "subtitle": "Comece gratuitamente e faça upgrade quando precisar de mais capacidade.",
+    "badge": "Planos"
+  },
+  "statuses": {
+    "free": "Gratuito",
+    "trialing": "Em teste",
+    "active": "Ativo",
+    "past_due": "Pagamento pendente",
+    "canceled": "Cancelado",
+    "incomplete": "Incompleto",
+    "incomplete_expired": "Expirado",
+    "unpaid": "Não pago",
+    "paused": "Pausado"
+  },
+  "intervals": {
+    "month": "Mensal",
+    "year": "Anual"
+  },
+  "banners": {
+    "checkoutSuccessTitle": "Assinatura atualizada",
+    "checkoutSuccessDescription": "Seu checkout foi concluído. Se o status ainda estiver sincronizando, atualize em alguns segundos.",
+    "checkoutCanceledTitle": "Checkout cancelado",
+    "checkoutCanceledDescription": "Nenhuma cobrança foi realizada. Você pode fazer upgrade quando quiser."
+  },
+  "errors": {
+    "UNAUTHORIZED": "Faça login para gerenciar sua assinatura.",
+    "INVALID_INPUT": "Ciclo de cobrança inválido.",
+    "PRICE_NOT_CONFIGURED": "Os preços do Stripe ainda não estão configurados no servidor.",
+    "NO_STRIPE_CUSTOMER": "Nenhum cliente Stripe está vinculado a esta conta ainda.",
+    "ALREADY_SUBSCRIBED": "Você já possui uma assinatura Pro ativa. Use Gerenciar assinatura para fazer alterações.",
+    "STRIPE_CHECKOUT_FAILED": "Não foi possível iniciar o Checkout do Stripe. Tente novamente.",
+    "STRIPE_PORTAL_FAILED": "Não foi possível abrir o Portal do Cliente Stripe.",
+    "GENERIC": "Ocorreu um erro na cobrança. Tente novamente."
+  }
+}

@@ -71,7 +71,10 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
-  const messages = pickMessages(await loadMessages(locale), ["Common"]);
+  const messages = pickMessages(await loadMessages(locale), [
+    "Common",
+    "Billing",
+  ]);
 
   return (
     <html

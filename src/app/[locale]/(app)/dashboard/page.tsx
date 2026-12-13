@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { BookOpenIcon, CheckCircle2Icon, ClockIcon } from "lucide-react";
+import { CheckCircle2Icon, ClockIcon } from "lucide-react";
 import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -15,14 +15,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from "@/components/ui/empty";
 import { Separator } from "@/components/ui/separator";
+import { CurrentPlanCard } from "@/features/billing/components/current-plan-card";
+import { getUserEntitlement } from "@/features/billing/server/billing-queries.server";
 import dashboardData from "@/features/dashboard/data/dashboard-data.json";
 import { resolveAppLocale, routing } from "@/i18n/routing";
 import { requireAuthenticatedSession } from "@/lib/session.server";
@@ -64,9 +59,10 @@ export default async function DashboardPage({
   setRequestLocale(locale);
 
   const session = await requireAuthenticatedSession(locale);
-  const [tDashboard, tCommon] = await Promise.all([
+  const [tDashboard, tCommon, entitlement] = await Promise.all([
     getTranslations("Dashboard"),
     getTranslations("Common"),
+    getUserEntitlement(session.user.id),
   ]);
 
   return (
@@ -150,25 +146,7 @@ export default async function DashboardPage({
           </CardContent>
         </Card>
 
-        <Card className="flex flex-col lg:col-span-7">
-          <CardHeader>
-            <CardTitle>{tDashboard("quickActionsTitle")}</CardTitle>
-            <CardDescription>{tDashboard("subtitle")}</CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-1">
-            <Empty className="border bg-muted/20">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  <BookOpenIcon aria-hidden="true" />
-                </EmptyMedia>
-                <EmptyTitle>{tDashboard("emptyTitle")}</EmptyTitle>
-                <EmptyDescription>
-                  {tDashboard("emptyDescription")}
-                </EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          </CardContent>
-        </Card>
+        <CurrentPlanCard entitlement={entitlement} locale={locale} />
       </div>
     </main>
   );

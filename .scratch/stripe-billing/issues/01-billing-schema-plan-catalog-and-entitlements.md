@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Drizzle schema defines `subscription` and `stripeWebhookEvent` tables with unique constraints, cascade deletes, and Drizzle relations
-- [ ] Server-side `Plan` catalog resolves Stripe price IDs and `STRIPE_TRIAL_DAYS` (`0` = disabled, `> 0` = N days) strictly on the server without accepting raw client `priceId` values
-- [ ] Cached DAL queries (`getUserEntitlement` / `hasActiveProSubscription` / `isTrialEligible`) return safe minimal DTOs for Server Components and Server Actions
-- [ ] Unit tests validate Zod billing schemas, trial-days parsing, and entitlement helpers, and Postgres integration tests verify schema constraints and entitlement queries
+- [x] Drizzle schema defines `subscription` and `stripeWebhookEvent` tables with unique constraints, cascade deletes, and Drizzle relations
+- [x] Server-side `Plan` catalog resolves Stripe price IDs and `STRIPE_TRIAL_DAYS` (`0` = disabled, `> 0` = N days) strictly on the server without accepting raw client `priceId` values
+- [x] Cached DAL queries (`getUserEntitlement` / `hasActiveProSubscription` / `isTrialEligible`) return safe minimal DTOs for Server Components and Server Actions
+- [x] Unit tests validate Zod billing schemas, trial-days parsing, and entitlement helpers, and Postgres integration tests verify schema constraints and entitlement queries

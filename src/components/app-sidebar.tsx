@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import {
   BookOpenIcon,
   CircleUserRoundIcon,
+  CreditCardIcon,
   HomeIcon,
   LayoutDashboardIcon,
 } from "lucide-react";
@@ -47,6 +48,12 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
       url: "/profile",
       icon: <CircleUserRoundIcon aria-hidden="true" />,
       isActive: pathname === "/profile",
+    },
+    {
+      title: tCommon("nav.billing"),
+      url: "/billing",
+      icon: <CreditCardIcon aria-hidden="true" />,
+      isActive: pathname === "/billing",
     },
   ];
 

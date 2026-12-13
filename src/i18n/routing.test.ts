@@ -75,6 +75,7 @@ describe("i18n routing and message catalogs", () => {
 
     expect(Object.keys(enMessages).sort()).toEqual([
       "Auth",
+      "Billing",
       "Common",
       "Dashboard",
       "Landing",
@@ -82,6 +83,7 @@ describe("i18n routing and message catalogs", () => {
     ]);
     expect(Object.keys(ptBrMessages).sort()).toEqual([
       "Auth",
+      "Billing",
       "Common",
       "Dashboard",
       "Landing",

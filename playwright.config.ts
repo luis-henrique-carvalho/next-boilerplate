@@ -34,6 +34,7 @@ export default defineConfig({
           env: {
             ...process.env,
             PORT: e2ePort,
+            PLAYWRIGHT_TEST: "1",
             NEXT_PUBLIC_APP_URL: baseURL,
             BETTER_AUTH_URL: baseURL,
             DATABASE_URL:
