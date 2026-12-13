@@ -3,7 +3,7 @@
 import type { AiInferenceRequest } from "@/lib/ai/ai.schemas";
 import { runServerActionWithCorrelation } from "@/lib/observability/context.server";
 import { logger } from "@/lib/observability/logger.server";
-import { getCurrentSession } from "@/lib/session.server";
+import { getCurrentSession } from "@/lib/auth/session.server";
 import { enqueueAiInference } from "./ai.server";
 
 export type TriggerAiInferenceActionResult =

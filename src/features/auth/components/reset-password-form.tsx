@@ -30,7 +30,7 @@ import {
   type ResetPasswordInput,
 } from "@/features/auth/auth.schemas";
 import { Link, useRouter } from "@/i18n/navigation";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 interface ResetPasswordFormProps {
   token?: string;

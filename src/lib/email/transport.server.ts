@@ -2,7 +2,7 @@ import "server-only";
 
 import type { AppLocale } from "@/i18n/routing";
 import { logger, maskEmail } from "@/lib/observability/logger.server";
-import { resend } from "@/lib/resend";
+import { resend } from "./resend";
 
 const DEFAULT_FROM_EMAIL = "NotebookAi <onboarding@resend.dev>";
 

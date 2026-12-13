@@ -9,7 +9,7 @@ import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { loadMessages, pickMessages } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
-import { getAppUrl } from "@/lib/app-url";
+import { getAppUrl } from "@/lib/shared/app-url";
 
 const googleSansFlex = Google_Sans_Flex({
   subsets: ["latin"],

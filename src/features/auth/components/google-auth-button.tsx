@@ -9,7 +9,7 @@ import {
   mapAuthErrorCode,
   normalizeAuthCallbackPath,
 } from "@/features/auth/auth.schemas";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 interface GoogleAuthButtonProps {
   label: string;

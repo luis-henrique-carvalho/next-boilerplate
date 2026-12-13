@@ -14,7 +14,7 @@ import {
 import { resolveAppLocale } from "@/i18n/routing";
 import { runServerActionWithCorrelation } from "@/lib/observability/context.server";
 import { reportServerError } from "@/lib/observability/error-reporter.server";
-import { getCurrentSession } from "@/lib/session.server";
+import { getCurrentSession } from "@/lib/auth/session.server";
 
 export type BillingActionErrorCode =
   "UNAUTHORIZED" | "INVALID_INPUT" | "GENERIC" | BillingErrorCode;

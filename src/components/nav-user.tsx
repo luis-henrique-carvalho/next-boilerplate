@@ -31,8 +31,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { mapAuthErrorCode } from "@/features/auth/auth.schemas";
 import { useRouter } from "@/i18n/navigation";
-import { authClient } from "@/lib/auth-client";
-import type { SessionUser } from "@/lib/session.types";
+import { authClient } from "@/lib/auth/auth-client";
+import type { SessionUser } from "@/lib/auth/session.types";
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);

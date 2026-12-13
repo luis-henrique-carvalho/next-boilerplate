@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-vi.mock("@/lib/session.server", () => ({
+vi.mock("@/lib/auth/session.server", () => ({
   getCurrentSession: vi.fn(),
 }));
 
@@ -19,7 +19,7 @@ import {
   type CorrelationContext,
 } from "@/lib/observability/context.server";
 import { logger } from "@/lib/observability/logger.server";
-import { getCurrentSession } from "@/lib/session.server";
+import { getCurrentSession } from "@/lib/auth/session.server";
 import { triggerAiInferenceAction } from "./ai.actions";
 
 const mockGetCurrentSession = vi.mocked(getCurrentSession);

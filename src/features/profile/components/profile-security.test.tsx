@@ -65,7 +65,7 @@ vi.mock("@/i18n/navigation", () => ({
   }),
 }));
 
-vi.mock("@/lib/auth-client", () => ({
+vi.mock("@/lib/auth/auth-client", () => ({
   authClient: {
     revokeSession: (...args: unknown[]) => mockRevokeSession(...args),
     revokeOtherSessions: (...args: unknown[]) =>

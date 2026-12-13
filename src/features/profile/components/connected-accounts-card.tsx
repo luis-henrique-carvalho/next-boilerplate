@@ -28,7 +28,7 @@ import {
   type ConnectedAccountDTO,
 } from "@/features/profile/profile.schemas";
 import { useRouter } from "@/i18n/navigation";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 interface ConnectedAccountsCardProps {
   initialAccounts: ConnectedAccountDTO[];

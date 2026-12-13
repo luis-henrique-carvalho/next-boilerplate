@@ -15,7 +15,7 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 const mockGetSession = vi.fn();
-vi.mock("@/lib/auth", () => ({
+vi.mock("@/lib/auth/auth.server", () => ({
   auth: {
     api: {
       getSession: (...args: unknown[]) => mockGetSession(...args),

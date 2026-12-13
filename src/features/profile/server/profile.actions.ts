@@ -11,7 +11,7 @@ import {
 } from "@/features/profile/server/profile-avatar.server";
 import { runServerActionWithCorrelation } from "@/lib/observability/context.server";
 import { reportServerError } from "@/lib/observability/error-reporter.server";
-import { getCurrentSession } from "@/lib/session.server";
+import { getCurrentSession } from "@/lib/auth/session.server";
 import {
   ImageValidationError,
   type ImageValidationErrorCode,

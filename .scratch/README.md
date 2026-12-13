@@ -46,3 +46,4 @@ Execution index for `.scratch/` specs and vertical-slice tickets, preserving `<f
 | Order | Spec | Branch | Depends On | Tickets |
 |---|---|---|---|---|
 | 7 | [observability](./observability/spec.md) | `feat/observability` | `production-readiness` | [01](./observability/issues/01-observability-core-logger-and-correlation.md), [02](./observability/issues/02-client-error-reporting-and-ingestion-api.md), [03](./observability/issues/03-local-otel-docker-profile-and-docs.md), [04](./observability/issues/04-auth-email-health-and-db-observability.md), [05](./observability/issues/05-billing-and-s3-observability.md), [06](./observability/issues/06-inngest-and-ai-correlation.md) |
+| 8 | [lib-structure](./lib-structure/spec.md) | `feat/lib-structure` | — | [01](./lib-structure/issues/01-consolidate-lib-auth.md), [02](./lib-structure/issues/02-consolidate-email-billing-shared.md) |

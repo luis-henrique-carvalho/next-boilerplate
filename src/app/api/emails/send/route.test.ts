@@ -5,11 +5,11 @@ vi.mock("server-only", () => ({}));
 const mockGetCurrentSession = vi.fn();
 const mockEmailsSend = vi.fn();
 
-vi.mock("@/lib/session.server", () => ({
+vi.mock("@/lib/auth/session.server", () => ({
   getCurrentSession: () => mockGetCurrentSession(),
 }));
 
-vi.mock("@/lib/resend", () => ({
+vi.mock("@/lib/email/resend", () => ({
   resend: {
     emails: {
       send: (...args: unknown[]) => mockEmailsSend(...args),

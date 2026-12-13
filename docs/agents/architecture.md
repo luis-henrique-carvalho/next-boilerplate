@@ -18,7 +18,7 @@ Vertical feature-slice architecture with Next.js 16 App Router, RSC, Data Access
     - `<feature>-queries.server.ts`: feature DAL for RSC reads — `import "server-only"`, checks authorization inside each query, wraps shared reads in `React.cache()`, and returns minimal safe DTOs.
     - `<feature>.server.ts`: deep domain module — `import "server-only"`, business rules and Drizzle transactions without `next/headers`/`next/cache` coupling so Vitest can test it directly.
     - `<feature>.server.test.ts`: integration tests against `postgres-test` (`createTestDb()`).
-- **`src/db/`**, **`src/lib/`**, **`src/components/{ui,shared}/`**, **`src/hooks/`**: shared Drizzle schema/client, cross-cutting SDK & global session helpers (`src/lib/session.server.ts` + `src/lib/session.types.ts`), UI primitives, and global hooks.
+- **`src/db/`**, **`src/lib/`**, **`src/components/{ui,shared}/`**, **`src/hooks/`**: shared Drizzle schema/client, cross-cutting SDK & global session helpers (`src/lib/auth/session.server.ts` + `src/lib/auth/session.types.ts`), UI primitives, and global hooks.
 
 ## 2. Boundary Rules
 

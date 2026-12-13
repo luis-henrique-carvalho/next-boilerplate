@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { BillingPlanCards } from "@/features/billing/components/billing-plan-cards";
 import { getUserEntitlement } from "@/features/billing/server/billing-queries.server";
 import { resolveAppLocale, routing } from "@/i18n/routing";
-import { requireAuthenticatedSession } from "@/lib/session.server";
+import { requireAuthenticatedSession } from "@/lib/auth/session.server";
 
 /**
  * Resolves localized metadata for the protected billing route.

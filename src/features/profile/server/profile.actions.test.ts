@@ -10,7 +10,7 @@ vi.mock("next/cache", () => ({
 }));
 
 const mockGetCurrentSession = vi.fn();
-vi.mock("@/lib/session.server", () => ({
+vi.mock("@/lib/auth/session.server", () => ({
   getCurrentSession: () => mockGetCurrentSession(),
 }));
 

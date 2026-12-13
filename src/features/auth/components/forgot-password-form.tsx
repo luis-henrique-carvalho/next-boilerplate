@@ -29,7 +29,7 @@ import {
   type ForgotPasswordInput,
 } from "@/features/auth/auth.schemas";
 import { Link } from "@/i18n/navigation";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 /**
  * Password-reset request card calling Better Auth's native `requestPasswordReset`.

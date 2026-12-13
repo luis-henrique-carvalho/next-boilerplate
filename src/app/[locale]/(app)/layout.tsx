@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { loadMessages, pickMessages } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
-import { requireAuthenticatedSession } from "@/lib/session.server";
+import { requireAuthenticatedSession } from "@/lib/auth/session.server";
 
 /**
  * Shared protected layout enforcing an authenticated session and rendering the dashboard-01 sidebar shell.

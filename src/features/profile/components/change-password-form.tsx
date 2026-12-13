@@ -29,7 +29,7 @@ import {
   mapProfileErrorCode,
   type ChangePasswordInput,
 } from "@/features/profile/profile.schemas";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 /**
  * Form allowing the signed-in user to change their password via Better Auth.

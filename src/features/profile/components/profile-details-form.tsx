@@ -34,8 +34,8 @@ import {
 } from "@/features/profile/profile.schemas";
 import { uploadAvatarAction } from "@/features/profile/server/profile.actions";
 import { useRouter } from "@/i18n/navigation";
-import { authClient } from "@/lib/auth-client";
-import type { SessionUser } from "@/lib/session.types";
+import { authClient } from "@/lib/auth/auth-client";
+import type { SessionUser } from "@/lib/auth/session.types";
 
 function getAvatarFileError(
   file: File,

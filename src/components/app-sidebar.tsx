@@ -22,7 +22,7 @@ import {
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { Link, usePathname } from "@/i18n/navigation";
-import type { SessionUser } from "@/lib/session.types";
+import type { SessionUser } from "@/lib/auth/session.types";
 
 interface AppSidebarProps extends ComponentProps<typeof Sidebar> {
   user: SessionUser;

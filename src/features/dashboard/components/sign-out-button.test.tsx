@@ -43,7 +43,7 @@ vi.mock("@/i18n/navigation", () => ({
   }),
 }));
 
-vi.mock("@/lib/auth-client", () => ({
+vi.mock("@/lib/auth/auth-client", () => ({
   authClient: {
     signOut: (...args: unknown[]) => mockSignOut(...args),
   },

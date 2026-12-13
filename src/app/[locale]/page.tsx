@@ -28,7 +28,7 @@ import { LandingFooter } from "@/features/landing/components/landing-footer";
 import { LandingHeader } from "@/features/landing/components/landing-header";
 import { Link } from "@/i18n/navigation";
 import { resolveAppLocale } from "@/i18n/routing";
-import { getCurrentSession } from "@/lib/session.server";
+import { getCurrentSession } from "@/lib/auth/session.server";
 
 const PREVIEW_ROWS = [
   { key: "sources", icon: FileTextIcon },

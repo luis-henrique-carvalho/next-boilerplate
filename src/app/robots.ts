@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
-import { getAppUrl } from "@/lib/app-url";
+import { getAppUrl } from "@/lib/shared/app-url";
 
 const PRIVATE_LOCALE_SEGMENTS = ["/dashboard", "/profile", "/billing"] as const;
 

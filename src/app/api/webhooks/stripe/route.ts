@@ -3,7 +3,7 @@ import type Stripe from "stripe";
 import { syncStripeWebhookEvent } from "@/features/billing/server/billing.server";
 import { withObservability } from "@/lib/observability/api-route.server";
 import { logger } from "@/lib/observability/logger.server";
-import { stripe } from "@/lib/stripe";
+import { stripe } from "@/lib/billing/stripe";
 
 async function handleStripeWebhookPost(req: Request): Promise<Response> {
   const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
