@@ -20,7 +20,7 @@ import { CurrentPlanCard } from "@/features/billing/components/current-plan-card
 import { getUserEntitlement } from "@/features/billing/server/billing-queries.server";
 import dashboardData from "@/features/dashboard/data/dashboard-data.json";
 import { resolveAppLocale, routing } from "@/i18n/routing";
-import { requireAuthenticatedSession } from "@/lib/session.server";
+import { requireAuthenticatedSession } from "@/lib/auth/session.server";
 
 /**
  * Resolves localized metadata for the protected dashboard route.

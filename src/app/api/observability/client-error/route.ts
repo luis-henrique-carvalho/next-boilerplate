@@ -14,7 +14,7 @@ import {
 } from "@/lib/observability/client-error.schemas";
 import { updateCorrelationContext } from "@/lib/observability/context.server";
 import { logger } from "@/lib/observability/logger.server";
-import { getCurrentSession } from "@/lib/session.server";
+import { getCurrentSession } from "@/lib/auth/session.server";
 
 function sanitizeReportForServer(report: ClientErrorReport): ClientErrorReport {
   return {

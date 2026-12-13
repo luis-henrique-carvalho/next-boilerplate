@@ -5,7 +5,7 @@ import { TASK_PROCESS_EVENT } from "@/lib/inngest/events";
 import { withObservability } from "@/lib/observability/api-route.server";
 import { updateCorrelationContext } from "@/lib/observability/context.server";
 import { logger } from "@/lib/observability/logger.server";
-import { getCurrentSession } from "@/lib/session.server";
+import { getCurrentSession } from "@/lib/auth/session.server";
 
 const triggerInngestSchema = z.object({
   taskId: z.string().trim().min(1).max(128).optional(),

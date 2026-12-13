@@ -29,7 +29,7 @@ import {
   type ResendVerificationInput,
 } from "@/features/auth/auth.schemas";
 import { Link } from "@/i18n/navigation";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 interface VerifyEmailCardProps {
   email?: string;

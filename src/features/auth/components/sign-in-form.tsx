@@ -34,7 +34,7 @@ import {
 import { GoogleAuthButton } from "@/features/auth/components/google-auth-button";
 import { UnverifiedEmailAlert } from "@/features/auth/components/unverified-email-alert";
 import { Link, useRouter } from "@/i18n/navigation";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 interface SignInFormProps {
   callbackUrl?: string;

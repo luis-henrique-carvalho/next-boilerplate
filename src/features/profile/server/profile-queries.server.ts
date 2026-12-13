@@ -7,8 +7,8 @@ import type {
   ConnectedAccountDTO,
   ProfileSecurityData,
 } from "@/features/profile/profile.schemas";
-import { auth } from "@/lib/auth";
-import { getCurrentSession } from "@/lib/session.server";
+import { auth } from "@/lib/auth/auth.server";
+import { getCurrentSession } from "@/lib/auth/session.server";
 
 function toIsoString(value: Date | string): string {
   return value instanceof Date

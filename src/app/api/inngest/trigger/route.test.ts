@@ -12,7 +12,7 @@ import { logger } from "@/lib/observability/logger.server";
 const mockGetCurrentSession = vi.fn();
 const mockInngestSend = vi.fn();
 
-vi.mock("@/lib/session.server", () => ({
+vi.mock("@/lib/auth/session.server", () => ({
   getCurrentSession: () => mockGetCurrentSession(),
 }));
 

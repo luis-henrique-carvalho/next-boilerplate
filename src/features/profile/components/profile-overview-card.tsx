@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import type { AppLocale } from "@/i18n/routing";
-import type { SessionUser } from "@/lib/session.types";
+import type { SessionUser } from "@/lib/auth/session.types";
 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);

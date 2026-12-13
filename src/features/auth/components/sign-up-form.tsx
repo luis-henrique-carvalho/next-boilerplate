@@ -31,7 +31,7 @@ import {
 } from "@/features/auth/auth.schemas";
 import { GoogleAuthButton } from "@/features/auth/components/google-auth-button";
 import { Link, useRouter } from "@/i18n/navigation";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 /**
  * Shadcn signup-03 registration card with Google OAuth and localized Zod validation.

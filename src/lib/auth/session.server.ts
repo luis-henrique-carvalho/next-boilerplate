@@ -4,14 +4,10 @@ import { headers } from "next/headers";
 import { cache } from "react";
 import { redirect } from "@/i18n/navigation";
 import type { AppLocale } from "@/i18n/routing";
-import { auth } from "@/lib/auth";
-import type { SessionDTO } from "@/lib/session.types";
+import { auth } from "./auth.server";
+import type { SessionDTO } from "./session.types";
 
-export type {
-  SessionDTO,
-  SessionRecord,
-  SessionUser,
-} from "@/lib/session.types";
+export type { SessionDTO, SessionRecord, SessionUser } from "./session.types";
 
 /**
  * Reads and normalizes the current Better Auth session for the active request.

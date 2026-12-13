@@ -44,7 +44,7 @@ vi.mock("@/i18n/navigation", () => ({
   }),
 }));
 
-vi.mock("@/lib/auth-client", () => ({
+vi.mock("@/lib/auth/auth-client", () => ({
   authClient: {
     updateUser: (...args: unknown[]) => mockUpdateUser(...args),
     changePassword: (...args: unknown[]) => mockChangePassword(...args),

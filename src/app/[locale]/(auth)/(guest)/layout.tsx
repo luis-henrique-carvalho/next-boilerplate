@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { redirectIfAuthenticated } from "@/lib/session.server";
+import { redirectIfAuthenticated } from "@/lib/auth/session.server";
 
 /**
  * Guest-only auth layout redirecting already-authenticated users to the localized dashboard.

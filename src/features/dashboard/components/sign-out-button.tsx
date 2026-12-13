@@ -8,7 +8,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { mapAuthErrorCode } from "@/features/auth/auth.schemas";
 import { useRouter } from "@/i18n/navigation";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 /**
  * Interactive sign-out button calling Better Auth signOut and returning to localized sign-in.

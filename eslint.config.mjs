@@ -121,7 +121,6 @@ const eslintConfig = defineConfig([
       "src/app/api/**/*.ts",
       "src/features/*/server/**/*.ts",
       "src/db/**/*.ts",
-      "src/lib/auth.ts",
       "src/lib/inngest/**/*.ts",
     ],
     ignores: ["**/*.test.ts", "**/*.spec.ts"],

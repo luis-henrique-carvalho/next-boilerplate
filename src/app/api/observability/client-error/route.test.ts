@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 const mockGetCurrentSession = vi.fn();
-vi.mock("@/lib/session.server", () => ({
+vi.mock("@/lib/auth/session.server", () => ({
   getCurrentSession: () => mockGetCurrentSession(),
 }));
 

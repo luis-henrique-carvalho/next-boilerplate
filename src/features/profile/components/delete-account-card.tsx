@@ -28,7 +28,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { toast } from "@/components/ui/toast";
 import { mapProfileErrorCode } from "@/features/profile/profile.schemas";
 import { useRouter } from "@/i18n/navigation";
-import { authClient } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth/auth-client";
 
 interface DeleteAccountCardProps {
   hasCredentialAccount: boolean;

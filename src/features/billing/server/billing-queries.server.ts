@@ -7,7 +7,7 @@ import {
   type EntitlementDTO,
 } from "@/features/billing/billing.schemas";
 import { getEntitlementForUser } from "@/features/billing/server/billing.server";
-import { getCurrentSession } from "@/lib/session.server";
+import { getCurrentSession } from "@/lib/auth/session.server";
 
 /**
  * Cached per-request DAL query returning the current authenticated User's Subscription entitlement.

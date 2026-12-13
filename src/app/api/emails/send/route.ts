@@ -4,7 +4,7 @@ import { withObservability } from "@/lib/observability/api-route.server";
 import { updateCorrelationContext } from "@/lib/observability/context.server";
 import { logger, maskEmail } from "@/lib/observability/logger.server";
 import { resend } from "@/lib/resend";
-import { getCurrentSession } from "@/lib/session.server";
+import { getCurrentSession } from "@/lib/auth/session.server";
 
 const DEFAULT_FROM_EMAIL = "NotebookAi <onboarding@resend.dev>";
 

@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] `src/lib/auth/` contains `auth.server.ts`, `auth-client.ts`, `session.server.ts`, `session.server.test.ts`, and `session.types.ts`, with old top-level auth/session files removed
-- [ ] All imports and `vi.mock` calls across `src/` point to `@/lib/auth/*` (zero references to `@/lib/auth`, `@/lib/auth-client`, `@/lib/session.server`, or `@/lib/session.types`)
-- [ ] `eslint.config.mjs` removes the hardcoded `"src/lib/auth.ts"` entry and `docs/agents/architecture.md` reflects the updated session paths
-- [ ] `./.agents/scripts/verify.sh --quick` passes cleanly
+- [x] `src/lib/auth/` contains `auth.server.ts`, `auth-client.ts`, `session.server.ts`, `session.server.test.ts`, and `session.types.ts`, with old top-level auth/session files removed
+- [x] All imports and `vi.mock` calls across `src/` point to `@/lib/auth/*` (zero references to `@/lib/auth`, `@/lib/auth-client`, `@/lib/session.server`, or `@/lib/session.types`)
+- [x] `eslint.config.mjs` removes the hardcoded `"src/lib/auth.ts"` entry and `docs/agents/architecture.md` reflects the updated session paths
+- [x] `./.agents/scripts/verify.sh --quick` passes cleanly

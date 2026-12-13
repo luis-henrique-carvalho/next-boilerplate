@@ -12,7 +12,7 @@ import { ProfileDetailsForm } from "@/features/profile/components/profile-detail
 import { ProfileOverviewCard } from "@/features/profile/components/profile-overview-card";
 import { getProfileSecurityData } from "@/features/profile/server/profile-queries.server";
 import { resolveAppLocale, routing } from "@/i18n/routing";
-import { requireAuthenticatedSession } from "@/lib/session.server";
+import { requireAuthenticatedSession } from "@/lib/auth/session.server";
 
 /**
  * Resolves localized metadata for the protected user profile route.

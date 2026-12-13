@@ -4,7 +4,7 @@ vi.mock("server-only", () => ({}));
 
 const mockAuthHandler = vi.fn();
 
-vi.mock("@/lib/auth", () => ({
+vi.mock("@/lib/auth/auth.server", () => ({
   auth: {
     handler: (request: Request) => mockAuthHandler(request),
   },

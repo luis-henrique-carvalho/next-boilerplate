@@ -4,7 +4,7 @@ import type * as BillingServerModule from "./billing.server";
 vi.mock("server-only", () => ({}));
 
 const mockGetCurrentSession = vi.fn();
-vi.mock("@/lib/session.server", () => ({
+vi.mock("@/lib/auth/session.server", () => ({
   getCurrentSession: () => mockGetCurrentSession(),
 }));
 
