@@ -18,7 +18,7 @@ import { createAuth } from "@/lib/auth/auth.server";
 import { inngest } from "@/lib/inngest/client";
 import { USER_WELCOME_EVENT } from "@/lib/inngest/events";
 import { logger } from "@/lib/observability/logger.server";
-import { resend } from "@/lib/resend";
+import { resend } from "@/lib/email/resend";
 import { createTestDb } from "@/test-utils/postgres-db";
 import {
   resolveLocaleFromRequest,

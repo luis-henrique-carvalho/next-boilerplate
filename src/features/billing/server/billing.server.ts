@@ -23,7 +23,7 @@ import {
 import type { AppLocale } from "@/i18n/routing";
 import { logger } from "@/lib/observability/logger.server";
 import { withSpan } from "@/lib/observability/tracer.server";
-import { stripe } from "@/lib/stripe";
+import { stripe } from "@/lib/billing/stripe";
 
 export type BillingErrorCode =
   | "PRICE_NOT_CONFIGURED"

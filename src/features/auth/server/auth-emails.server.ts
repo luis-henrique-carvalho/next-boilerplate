@@ -9,7 +9,7 @@ import {
   renderEmailLayout,
 } from "@/lib/email/transport.server";
 import { logger, maskEmail } from "@/lib/observability/logger.server";
-import { resend } from "@/lib/resend";
+import { resend } from "@/lib/email/resend";
 
 type AuthEmailKind = "verification" | "passwordReset";
 

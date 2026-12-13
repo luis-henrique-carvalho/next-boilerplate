@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { routing } from "@/i18n/routing";
-import { getAppUrl } from "@/lib/app-url";
+import { getAppUrl } from "@/lib/shared/app-url";
 
 const PUBLIC_SUBPATHS = ["", "/terms", "/privacy"] as const;
 

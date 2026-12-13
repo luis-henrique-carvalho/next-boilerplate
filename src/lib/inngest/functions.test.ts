@@ -13,7 +13,7 @@ import {
   type CorrelationContext,
 } from "@/lib/observability/context.server";
 import { logger } from "@/lib/observability/logger.server";
-import { resend } from "@/lib/resend";
+import { resend } from "@/lib/email/resend";
 import { inngestCorrelationMiddleware } from "./client";
 import {
   extractCorrelationFromEventData,

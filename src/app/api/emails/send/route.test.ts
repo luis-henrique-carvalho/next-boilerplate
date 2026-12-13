@@ -9,7 +9,7 @@ vi.mock("@/lib/auth/session.server", () => ({
   getCurrentSession: () => mockGetCurrentSession(),
 }));
 
-vi.mock("@/lib/resend", () => ({
+vi.mock("@/lib/email/resend", () => ({
   resend: {
     emails: {
       send: (...args: unknown[]) => mockEmailsSend(...args),
