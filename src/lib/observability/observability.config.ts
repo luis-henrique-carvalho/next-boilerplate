@@ -1,3 +1,5 @@
+import { getAppConfig } from "@/lib/shared/app-config";
+
 export type ObservabilityProvider = "none" | "otel" | "sentry";
 
 export type LogLevel =
@@ -77,7 +79,7 @@ export function getObservabilityConfig(
   return {
     provider: parseObservabilityProvider(env.OBSERVABILITY_PROVIDER),
     logLevel: parseLogLevel(env.LOG_LEVEL, isTest),
-    serviceName: env.OTEL_SERVICE_NAME?.trim() || "notebookai",
+    serviceName: getAppConfig(env).serviceName,
     sentryDsn:
       env.SENTRY_DSN?.trim() || env.NEXT_PUBLIC_SENTRY_DSN?.trim() || undefined,
     sentryTracesSampleRate: parseSampleRate(

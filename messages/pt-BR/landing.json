@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "NotebookAi — Espaço de Conhecimento para Times Focados",
-    "description": "Capture fontes, estruture descobertas e colabore em inglês e português com o NotebookAi."
+    "title": "{appName} — Espaço de Conhecimento para Times Focados",
+    "description": "Capture fontes, estruture descobertas e colabore em inglês e português com o {appName}."
   },
   "hero": {
     "badge": "Espaço Multilíngue com IA",
@@ -74,11 +74,11 @@
   },
   "cta": {
     "title": "Pronto para organizar as pesquisas do seu time?",
-    "description": "Crie sua conta no NotebookAi em segundos e alterne facilmente entre inglês e português.",
+    "description": "Crie sua conta no {appName} em segundos e alterne facilmente entre inglês e português.",
     "button": "Começar agora"
   },
   "footer": {
     "tagline": "Espaço focado para conhecimento.",
-    "copyright": "© {year} NotebookAi. Todos os direitos reservados."
+    "copyright": "© {year} {appName}. Todos os direitos reservados."
   }
 }

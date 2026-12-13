@@ -2,6 +2,7 @@ import { BookOpenIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Typography } from "@/components/ui/typography";
 import { Link } from "@/i18n/navigation";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 /**
  * Localized footer shared on the landing page with legal links.
@@ -12,6 +13,7 @@ export async function LandingFooter() {
     getTranslations("Landing"),
   ]);
 
+  const appName = getAppConfig().name;
   const currentYear = new Date().getFullYear();
 
   return (
@@ -19,7 +21,7 @@ export async function LandingFooter() {
       <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:px-6">
         <div className="flex items-center gap-2 font-medium text-foreground">
           <BookOpenIcon className="size-4 text-primary" aria-hidden="true" />
-          <span>{tCommon("brandName")}</span>
+          <span>{tCommon("brandName", { appName })}</span>
           <span className="font-normal text-muted-foreground">
             {tLanding("footer.tagline")}
           </span>
@@ -43,7 +45,7 @@ export async function LandingFooter() {
             </Link>
           </nav>
           <Typography variant="muted">
-            {tLanding("footer.copyright", { year: currentYear })}
+            {tLanding("footer.copyright", { year: currentYear, appName })}
           </Typography>
         </div>
       </div>

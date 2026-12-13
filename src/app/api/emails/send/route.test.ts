@@ -91,7 +91,7 @@ describe("POST /api/emails/send", () => {
 
   it("sends email using RESEND_FROM_EMAIL when authenticated and logs structured info with masked recipients in production", async () => {
     vi.stubEnv("NODE_ENV", "production");
-    vi.stubEnv("RESEND_FROM_EMAIL", "Support <support@notebookai.test>");
+    vi.stubEnv("RESEND_FROM_EMAIL", "Support <support@next-boilerplate.test>");
     const infoSpy = vi.spyOn(logger, "info");
     let observedContext: CorrelationContext | undefined;
     mockEmailsSend.mockImplementationOnce(async () => {
@@ -122,7 +122,7 @@ describe("POST /api/emails/send", () => {
     expect(observedContext?.userId).toBe("usr_1");
     expect(response.headers.get("x-request-id")).toBeTruthy();
     expect(mockEmailsSend).toHaveBeenCalledWith({
-      from: "Support <support@notebookai.test>",
+      from: "Support <support@next-boilerplate.test>",
       to: "ada@example.com",
       subject: "Welcome",
       html: "<p>Welcome!</p>",
@@ -158,7 +158,8 @@ describe("POST /api/emails/send", () => {
     expect(response.status).toBe(200);
     expect(mockEmailsSend).toHaveBeenCalledWith(
       expect.objectContaining({
-        from: "NotebookAi <onboarding@resend.dev>",
+        from: "Next-Boilerplate <onboarding@resend.dev>",
+        html: "<p>Hello from Next-Boilerplate!</p>",
       }),
     );
   });

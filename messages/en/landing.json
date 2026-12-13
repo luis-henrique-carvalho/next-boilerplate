@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "NotebookAi — Knowledge Workspace for Focused Teams",
-    "description": "Capture sources, structure insights, and collaborate across English and Portuguese with NotebookAi."
+    "title": "{appName} — Knowledge Workspace for Focused Teams",
+    "description": "Capture sources, structure insights, and collaborate across English and Portuguese with {appName}."
   },
   "hero": {
     "badge": "Multilingual AI Workspace",
@@ -74,11 +74,11 @@
   },
   "cta": {
     "title": "Ready to organize your team's research?",
-    "description": "Create your NotebookAi account in seconds and switch effortlessly between English and Portuguese.",
+    "description": "Create your {appName} account in seconds and switch effortlessly between English and Portuguese.",
     "button": "Get started now"
   },
   "footer": {
     "tagline": "Focused knowledge workspace.",
-    "copyright": "© {year} NotebookAi. All rights reserved."
+    "copyright": "© {year} {appName}. All rights reserved."
   }
 }

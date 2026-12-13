@@ -39,7 +39,7 @@ const originalEnv = { ...process.env };
 function setConfiguredS3Env() {
   process.env.S3_ENDPOINT = "http://localhost:9010";
   process.env.S3_REGION = "us-east-1";
-  process.env.S3_BUCKET = "notebookai";
+  process.env.S3_BUCKET = "next-boilerplate";
   process.env.S3_ACCESS_KEY_ID = "s3admin";
   process.env.S3_SECRET_ACCESS_KEY = "s3admin123";
   process.env.S3_FORCE_PATH_STYLE = "true";
@@ -114,7 +114,7 @@ describe("s3-storage.server", () => {
       });
       expect(warnSpy).toHaveBeenCalledWith(
         expect.objectContaining({
-          bucket: "notebookai",
+          bucket: "next-boilerplate",
           err: expect.any(Error),
         }),
         expect.any(String),
@@ -221,22 +221,30 @@ describe("s3-storage.server", () => {
 
         expect(startActiveSpan).toHaveBeenCalledWith(
           "storage.s3.health",
-          { attributes: expect.objectContaining({ bucket: "notebookai" }) },
+          {
+            attributes: expect.objectContaining({ bucket: "next-boilerplate" }),
+          },
           expect.any(Function),
         );
         expect(startActiveSpan).toHaveBeenCalledWith(
           "storage.s3.upload",
-          { attributes: expect.objectContaining({ bucket: "notebookai" }) },
+          {
+            attributes: expect.objectContaining({ bucket: "next-boilerplate" }),
+          },
           expect.any(Function),
         );
         expect(startActiveSpan).toHaveBeenCalledWith(
           "storage.s3.read",
-          { attributes: expect.objectContaining({ bucket: "notebookai" }) },
+          {
+            attributes: expect.objectContaining({ bucket: "next-boilerplate" }),
+          },
           expect.any(Function),
         );
         expect(startActiveSpan).toHaveBeenCalledWith(
           "storage.s3.delete",
-          { attributes: expect.objectContaining({ bucket: "notebookai" }) },
+          {
+            attributes: expect.objectContaining({ bucket: "next-boilerplate" }),
+          },
           expect.any(Function),
         );
       } finally {

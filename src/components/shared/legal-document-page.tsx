@@ -16,6 +16,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
 import { Link } from "@/i18n/navigation";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 export interface LegalDocumentPageProps {
   documentKey: "terms" | "privacy";
@@ -41,8 +42,9 @@ export async function buildLegalMetadata(
     }),
   ]);
 
-  const title = t("title");
-  const description = t("description");
+  const appConfig = getAppConfig();
+  const title = t("title", { appName: appConfig.name });
+  const description = t("description", { appName: appConfig.name });
   const languages = Object.fromEntries(
     routing.locales.map((loc) => [loc, `/${loc}/${documentKey}`]),
   );
@@ -58,7 +60,7 @@ export async function buildLegalMetadata(
       title,
       description,
       url: `/${resolvedLocale}/${documentKey}`,
-      siteName: tCommon("brandName"),
+      siteName: tCommon("brandName", { appName: appConfig.name }),
       locale: resolvedLocale === "pt-BR" ? "pt_BR" : "en_US",
       type: "website",
     },
@@ -82,6 +84,7 @@ export async function LegalDocumentPage({
     getTranslations("Legal"),
   ]);
 
+  const appConfig = getAppConfig();
   const currentYear = new Date().getFullYear();
 
   return (
@@ -93,7 +96,7 @@ export async function LegalDocumentPage({
             className="flex shrink-0 items-center gap-2 font-semibold tracking-tight text-foreground"
           >
             <BookOpenIcon className="size-5 text-primary" aria-hidden="true" />
-            <span>{tCommon("brandName")}</span>
+            <span>{tCommon("brandName", { appName: appConfig.name })}</span>
           </Link>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -123,7 +126,7 @@ export async function LegalDocumentPage({
               {tLegal(`${documentKey}.title`)}
             </Typography>
             <Typography variant="lead" className="text-base sm:text-lg">
-              {tLegal(`${documentKey}.subtitle`)}
+              {tLegal(`${documentKey}.subtitle`, { appName: appConfig.name })}
             </Typography>
             <Typography variant="muted" className="text-xs">
               {tLegal("lastUpdatedLabel")}: {tLegal("lastUpdatedDate")}
@@ -146,7 +149,11 @@ export async function LegalDocumentPage({
                     {tLegal(`${documentKey}.sections.${sectionKey}.title`)}
                   </CardTitle>
                   <CardDescription className="text-sm leading-relaxed text-foreground/80">
-                    {tLegal(`${documentKey}.sections.${sectionKey}.body`)}
+                    {tLegal(`${documentKey}.sections.${sectionKey}.body`, {
+                      appName: appConfig.name,
+                      legalEmail: appConfig.legalEmail,
+                      privacyEmail: appConfig.privacyEmail,
+                    })}
                   </CardDescription>
                 </CardHeader>
               </Card>
@@ -158,7 +165,7 @@ export async function LegalDocumentPage({
       <footer className="border-t bg-background">
         <div className="mx-auto flex w-full max-w-4xl flex-col items-start justify-between gap-4 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:px-6">
           <span>
-            © {currentYear} {tCommon("brandName")}
+            © {currentYear} {tCommon("brandName", { appName: appConfig.name })}
           </span>
           <nav
             aria-label={tLegal(`${documentKey}.badge`)}

@@ -52,7 +52,7 @@ describe("GET /api/health", () => {
     const errorSpy = vi.spyOn(logger, "error");
     mockExecute.mockRejectedValue(
       new Error(
-        "connect failed for postgresql://postgres:supersecret@db.internal:5432/notebookai",
+        "connect failed for postgresql://postgres:supersecret@db.internal:5432/next_boilerplate",
       ),
     );
 

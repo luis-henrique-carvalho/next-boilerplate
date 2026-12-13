@@ -15,6 +15,7 @@ import "@/features/billing/server/billing.server";
 import { inngest } from "@/lib/inngest/client";
 import { USER_WELCOME_EVENT } from "@/lib/inngest/events";
 import { logger } from "@/lib/observability/logger.server";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 export type AuthDatabase = typeof db;
 
@@ -75,7 +76,7 @@ async function enqueueWelcomeIfVerified(
  */
 export function createAuth(database: AuthDatabase = db) {
   return betterAuth({
-    appName: "NotebookAi",
+    appName: getAppConfig().name,
     baseURL:
       process.env.BETTER_AUTH_URL ||
       process.env.NEXT_PUBLIC_APP_URL ||

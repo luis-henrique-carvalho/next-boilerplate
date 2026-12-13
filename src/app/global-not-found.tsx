@@ -10,9 +10,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 export const metadata: Metadata = {
-  title: "404 — NotebookAi",
+  title: `404 — ${getAppConfig().name}`,
   description: "The requested page could not be found.",
 };
 

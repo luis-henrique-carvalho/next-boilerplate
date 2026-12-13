@@ -47,12 +47,12 @@ describe("instrumentation", () => {
 
   it("registers @vercel/otel and never Sentry when OBSERVABILITY_PROVIDER=otel", async () => {
     process.env.OBSERVABILITY_PROVIDER = "otel";
-    process.env.OTEL_SERVICE_NAME = "notebookai-otel";
+    process.env.OTEL_SERVICE_NAME = "next-boilerplate-otel";
 
     await register();
 
     expect(mockRegisterOTel).toHaveBeenCalledWith({
-      serviceName: "notebookai-otel",
+      serviceName: "next-boilerplate-otel",
     });
     expect(mockSentryInit).not.toHaveBeenCalled();
   });
@@ -158,7 +158,7 @@ describe("instrumentation", () => {
   it("records on active OTel span and emits structured JSON console.error in edge otel mode", async () => {
     process.env.NEXT_RUNTIME = "edge";
     process.env.OBSERVABILITY_PROVIDER = "otel";
-    process.env.OTEL_SERVICE_NAME = "notebookai-edge";
+    process.env.OTEL_SERVICE_NAME = "next-boilerplate-edge";
 
     const fakeSpan = {
       recordException: vi.fn(),
@@ -205,7 +205,7 @@ describe("instrumentation", () => {
     ) as Record<string, unknown>;
     expect(loggedJson).toMatchObject({
       level: "error",
-      service: "notebookai-edge",
+      service: "next-boilerplate-edge",
       runtime: "edge",
       source: "next-instrumentation",
       path: "/en/dashboard",

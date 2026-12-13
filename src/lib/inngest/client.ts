@@ -1,10 +1,13 @@
 import { isSpanContextValid, trace } from "@opentelemetry/api";
 import { Inngest, InngestMiddleware, type EventPayload } from "inngest";
 import { getCorrelationContext } from "@/lib/observability/context.server";
+import { getAppConfig } from "@/lib/shared/app-config";
 import {
   extractCorrelationFromEventData,
   type CorrelationMetadata,
 } from "./events";
+
+const appConfig = getAppConfig();
 
 const PLACEHOLDER_EVENT_KEY = "your_inngest_event_key_here";
 
@@ -65,7 +68,7 @@ function attachCorrelationToPayload(
  * Propagates active CorrelationContext and OpenTelemetry traceId into outgoing Inngest events.
  */
 export const inngestCorrelationMiddleware = new InngestMiddleware({
-  name: "NotebookAi: CorrelationContext",
+  name: `${appConfig.name}: CorrelationContext`,
   init() {
     return {
       onSendEvent() {
@@ -89,7 +92,7 @@ export const inngestCorrelationMiddleware = new InngestMiddleware({
 
 // Create an Inngest client to send and receive events
 export const inngest = new Inngest({
-  id: "fastnext-app",
+  id: appConfig.slug,
   eventKey: hasLiveEventKey ? rawEventKey : undefined,
   isDev:
     process.env.INNGEST_DEV === "1" ||

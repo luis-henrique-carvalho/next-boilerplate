@@ -5,16 +5,16 @@
   "boilerplateNote": "This document is a structured SaaS boilerplate template. Replace placeholder company details, jurisdiction, and contact addresses before public launch.",
   "terms": {
     "metadata": {
-      "title": "Terms of Service — NotebookAi",
-      "description": "Terms of Service governing access to and use of the NotebookAi platform."
+      "title": "Terms of Service — {appName}",
+      "description": "Terms of Service governing access to and use of the {appName} platform."
     },
     "badge": "Legal",
     "title": "Terms of Service",
-    "subtitle": "Please read these terms carefully before creating an account or using NotebookAi.",
+    "subtitle": "Please read these terms carefully before creating an account or using {appName}.",
     "sections": {
       "acceptance": {
         "title": "1. Acceptance of Terms",
-        "body": "By accessing or using NotebookAi, you agree to be bound by these Terms of Service and our Privacy Policy. If you are using the service on behalf of an organization, you represent that you have authority to bind that organization."
+        "body": "By accessing or using {appName}, you agree to be bound by these Terms of Service and our Privacy Policy. If you are using the service on behalf of an organization, you represent that you have authority to bind that organization."
       },
       "accounts": {
         "title": "2. Accounts and Security",
@@ -30,22 +30,22 @@
       },
       "liability": {
         "title": "5. Disclaimers and Limitation of Liability",
-        "body": "The service is provided on an 'as is' and 'as available' basis. To the maximum extent permitted by applicable law, NotebookAi disclaims implied warranties and limits aggregate liability to the fees paid by you in the twelve months preceding a claim."
+        "body": "The service is provided on an 'as is' and 'as available' basis. To the maximum extent permitted by applicable law, {appName} disclaims implied warranties and limits aggregate liability to the fees paid by you in the twelve months preceding a claim."
       },
       "contact": {
         "title": "6. Contact",
-        "body": "Questions about these Terms of Service can be directed to legal@notebookai.example."
+        "body": "Questions about these Terms of Service can be directed to {legalEmail}."
       }
     }
   },
   "privacy": {
     "metadata": {
-      "title": "Privacy Policy — NotebookAi",
-      "description": "How NotebookAi collects, uses, stores, and protects your personal information."
+      "title": "Privacy Policy — {appName}",
+      "description": "How {appName} collects, uses, stores, and protects your personal information."
     },
     "badge": "Legal",
     "title": "Privacy Policy",
-    "subtitle": "This policy explains what information NotebookAi collects, how we use it, and the choices you have.",
+    "subtitle": "This policy explains what information {appName} collects, how we use it, and the choices you have.",
     "sections": {
       "collection": {
         "title": "1. Information We Collect",
@@ -69,7 +69,7 @@
       },
       "contact": {
         "title": "6. Privacy Contact",
-        "body": "To exercise your privacy rights or ask questions about this policy, contact privacy@notebookai.example."
+        "body": "To exercise your privacy rights or ask questions about this policy, contact {privacyEmail}."
       }
     }
   }

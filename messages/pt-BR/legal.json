@@ -5,16 +5,16 @@
   "boilerplateNote": "Este documento é um modelo estruturado de boilerplate SaaS. Substitua os dados da empresa, foro e endereços de contato antes do lançamento público.",
   "terms": {
     "metadata": {
-      "title": "Termos de Uso — NotebookAi",
-      "description": "Termos de Uso que regem o acesso e a utilização da plataforma NotebookAi."
+      "title": "Termos de Uso — {appName}",
+      "description": "Termos de Uso que regem o acesso e a utilização da plataforma {appName}."
     },
     "badge": "Legal",
     "title": "Termos de Uso",
-    "subtitle": "Leia estes termos com atenção antes de criar uma conta ou utilizar o NotebookAi.",
+    "subtitle": "Leia estes termos com atenção antes de criar uma conta ou utilizar o {appName}.",
     "sections": {
       "acceptance": {
         "title": "1. Aceitação dos Termos",
-        "body": "Ao acessar ou utilizar o NotebookAi, você concorda com estes Termos de Uso e com nossa Política de Privacidade. Caso utilize o serviço em nome de uma organização, você declara ter autorização para representá-la."
+        "body": "Ao acessar ou utilizar o {appName}, você concorda com estes Termos de Uso e com nossa Política de Privacidade. Caso utilize o serviço em nome de uma organização, você declara ter autorização para representá-la."
       },
       "accounts": {
         "title": "2. Contas e Segurança",
@@ -30,22 +30,22 @@
       },
       "liability": {
         "title": "5. Garantias e Limitação de Responsabilidade",
-        "body": "O serviço é fornecido no estado em que se encontra e conforme disponibilidade. Na extensão máxima permitida pela legislação aplicável, o NotebookAi limita sua responsabilidade agregada aos valores pagos nos doze meses anteriores à ocorrência."
+        "body": "O serviço é fornecido no estado em que se encontra e conforme disponibilidade. Na extensão máxima permitida pela legislação aplicável, o {appName} limita sua responsabilidade agregada aos valores pagos nos doze meses anteriores à ocorrência."
       },
       "contact": {
         "title": "6. Contato",
-        "body": "Dúvidas sobre estes Termos de Uso podem ser enviadas para legal@notebookai.example."
+        "body": "Dúvidas sobre estes Termos de Uso podem ser enviadas para {legalEmail}."
       }
     }
   },
   "privacy": {
     "metadata": {
-      "title": "Política de Privacidade — NotebookAi",
-      "description": "Como o NotebookAi coleta, utiliza, armazena e protege seus dados pessoais."
+      "title": "Política de Privacidade — {appName}",
+      "description": "Como o {appName} coleta, utiliza, armazena e protege seus dados pessoais."
     },
     "badge": "Legal",
     "title": "Política de Privacidade",
-    "subtitle": "Esta política explica quais informações o NotebookAi coleta, como as utilizamos e quais são seus direitos.",
+    "subtitle": "Esta política explica quais informações o {appName} coleta, como as utilizamos e quais são seus direitos.",
     "sections": {
       "collection": {
         "title": "1. Dados que Coletamos",
@@ -69,7 +69,7 @@
       },
       "contact": {
         "title": "6. Contato de Privacidade",
-        "body": "Para exercer seus direitos de privacidade ou tirar dúvidas sobre esta política, entre em contato pelo e-mail privacy@notebookai.example."
+        "body": "Para exercer seus direitos de privacidade ou tirar dúvidas sobre esta política, entre em contato pelo e-mail {privacyEmail}."
       }
     }
   }

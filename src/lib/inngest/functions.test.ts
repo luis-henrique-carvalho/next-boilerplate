@@ -217,7 +217,10 @@ describe("sendWelcomeEmailJob", () => {
 
   it("executes welcome email delivery inside a durable step.run", async () => {
     vi.stubEnv("RESEND_API_KEY", "re_live_welcome_key");
-    vi.stubEnv("RESEND_FROM_EMAIL", "NotebookAi <hello@notebookai.test>");
+    vi.stubEnv(
+      "RESEND_FROM_EMAIL",
+      "Next-Boilerplate <hello@next-boilerplate.test>",
+    );
     const sendSpy = vi.spyOn(resend.emails, "send").mockResolvedValueOnce({
       data: { id: "email_inngest_1" },
       error: null,
@@ -245,7 +248,7 @@ describe("sendWelcomeEmailJob", () => {
     );
     expect(sendSpy).toHaveBeenCalledWith(
       expect.objectContaining({
-        from: "NotebookAi <hello@notebookai.test>",
+        from: "Next-Boilerplate <hello@next-boilerplate.test>",
         to: "ada@example.com",
         subject: expect.stringMatching(/boas-vindas|bem-vindo/i),
       }),
@@ -618,7 +621,10 @@ describe("Inngest function observability", () => {
   it("instruments executeWelcomeEmail with CorrelationContext and production email masking", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("RESEND_API_KEY", "re_live_welcome_key");
-    vi.stubEnv("RESEND_FROM_EMAIL", "NotebookAi <hello@notebookai.test>");
+    vi.stubEnv(
+      "RESEND_FROM_EMAIL",
+      "Next-Boilerplate <hello@next-boilerplate.test>",
+    );
     vi.spyOn(resend.emails, "send").mockResolvedValueOnce({
       data: { id: "email_1" },
       error: null,

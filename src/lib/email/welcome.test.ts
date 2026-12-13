@@ -19,10 +19,10 @@ describe("transactional email helpers & welcome template", () => {
 
   it("uses RESEND_FROM_EMAIL when configured and falls back to default sender", () => {
     vi.stubEnv("RESEND_FROM_EMAIL", "");
-    expect(getEmailSender()).toBe("NotebookAi <onboarding@resend.dev>");
+    expect(getEmailSender()).toBe("Next-Boilerplate <onboarding@resend.dev>");
 
-    vi.stubEnv("RESEND_FROM_EMAIL", "Team <team@notebookai.test>");
-    expect(getEmailSender()).toBe("Team <team@notebookai.test>");
+    vi.stubEnv("RESEND_FROM_EMAIL", "Team <team@next-boilerplate.test>");
+    expect(getEmailSender()).toBe("Team <team@next-boilerplate.test>");
   });
 
   it("detects live Resend keys and rejects placeholder values", () => {
@@ -46,7 +46,7 @@ describe("transactional email helpers & welcome template", () => {
       dashboardUrl: "http://localhost:3000/en/dashboard",
     });
 
-    expect(enEmail.subject).toMatch(/welcome/i);
+    expect(enEmail.subject).toMatch(/welcome to next-boilerplate/i);
     expect(enEmail.html).toContain("Ada &lt;Admin&gt;");
     expect(enEmail.html).toContain("http://localhost:3000/en/dashboard");
     expect(enEmail.text).toContain("http://localhost:3000/en/dashboard");
@@ -57,7 +57,7 @@ describe("transactional email helpers & welcome template", () => {
       dashboardUrl: "http://localhost:3000/pt-BR/dashboard",
     });
 
-    expect(ptEmail.subject).toMatch(/boas-vindas|bem-vindo/i);
+    expect(ptEmail.subject).toMatch(/boas-vindas ao next-boilerplate/i);
     expect(ptEmail.html).toContain("http://localhost:3000/pt-BR/dashboard");
     expect(ptEmail.text).toContain("http://localhost:3000/pt-BR/dashboard");
   });
@@ -155,7 +155,10 @@ describe("transactional email helpers & welcome template", () => {
 
   it("sends via Resend using RESEND_FROM_EMAIL when live key is configured", async () => {
     vi.stubEnv("RESEND_API_KEY", "re_live_test_key");
-    vi.stubEnv("RESEND_FROM_EMAIL", "NotebookAi <hello@notebookai.test>");
+    vi.stubEnv(
+      "RESEND_FROM_EMAIL",
+      "Next-Boilerplate <hello@next-boilerplate.test>",
+    );
     const sendSpy = vi.spyOn(resend.emails, "send").mockResolvedValueOnce({
       data: { id: "email_welcome_1" },
       error: null,
@@ -175,7 +178,7 @@ describe("transactional email helpers & welcome template", () => {
     });
     expect(sendSpy).toHaveBeenCalledWith(
       expect.objectContaining({
-        from: "NotebookAi <hello@notebookai.test>",
+        from: "Next-Boilerplate <hello@next-boilerplate.test>",
         to: "ada@example.com",
         subject: expect.stringMatching(/welcome/i),
         html: expect.stringContaining("Ada Lovelace"),

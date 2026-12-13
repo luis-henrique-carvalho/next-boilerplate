@@ -10,6 +10,7 @@ import {
 } from "@/lib/email/transport.server";
 import { logger, maskEmail } from "@/lib/observability/logger.server";
 import { resend } from "@/lib/email/resend";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 type AuthEmailKind = "verification" | "passwordReset";
 
@@ -150,16 +151,17 @@ async function buildEmailContent(
     namespace: "Auth.emails",
   });
 
+  const appName = getAppConfig().name;
   const displayName = recipientName.trim() || t("fallbackRecipient");
-  const subject = t(`${kind}.subject`);
+  const subject = t(`${kind}.subject`, { appName });
   const { html, text } = renderEmailLayout({
     heading: t(`${kind}.heading`),
     greeting: t(`${kind}.greeting`, { name: displayName }),
-    body: t(`${kind}.body`),
+    body: t(`${kind}.body`, { appName }),
     ctaLabel: t(`${kind}.ctaLabel`),
     ctaUrl: url,
     fallbackLabel: t(`${kind}.fallbackLabel`),
-    footer: t(`${kind}.footer`),
+    footer: t(`${kind}.footer`, { appName }),
   });
 
   return { subject, html, text };

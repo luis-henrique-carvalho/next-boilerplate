@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ResetPasswordForm } from "@/features/auth/components/reset-password-form";
 import { resolveAppLocale } from "@/i18n/routing";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 /**
  * Resolves localized metadata for the reset-password route.
@@ -20,7 +21,7 @@ export async function generateMetadata({
 
   return {
     title: t("title"),
-    description: t("description"),
+    description: t("description", { appName: getAppConfig().name }),
   };
 }
 

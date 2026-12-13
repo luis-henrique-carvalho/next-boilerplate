@@ -2,9 +2,8 @@ import "server-only";
 
 import type { AppLocale } from "@/i18n/routing";
 import { logger, maskEmail } from "@/lib/observability/logger.server";
+import { getAppConfig } from "@/lib/shared/app-config";
 import { resend } from "./resend";
-
-const DEFAULT_FROM_EMAIL = "NotebookAi <onboarding@resend.dev>";
 
 export interface TransactionalEmailPayload {
   tag: string;
@@ -23,7 +22,9 @@ export type TransactionalEmailResult =
  * Resolves the configured `RESEND_FROM_EMAIL` sender or falls back to the default boilerplate sender.
  */
 export function getEmailSender(): string {
-  return process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
+  return (
+    process.env.RESEND_FROM_EMAIL?.trim() || getAppConfig().defaultFromEmail
+  );
 }
 
 /**
