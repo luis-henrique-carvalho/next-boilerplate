@@ -4,9 +4,9 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Transactional email helpers render localized (`en` and `pt-BR`) HTML/text welcome emails using `RESEND_FROM_EMAIL` and log safely to console when `RESEND_API_KEY` is missing or placeholder in non-production
-- [ ] `sendWelcomeEmailJob` is registered on the Inngest serve route and executes welcome email delivery inside a durable retriable step
-- [ ] Email verification completion and first-time OAuth user creation enqueue `app/user.welcome` with `{ userId, email, name, locale }` best-effort without failing auth if `inngest.send` rejects
-- [ ] Unit and Postgres integration tests verify email rendering, console fallback, Inngest step execution, and non-blocking auth hook dispatch
+- [x] Transactional email helpers render localized (`en` and `pt-BR`) HTML/text welcome emails using `RESEND_FROM_EMAIL` and log safely to console when `RESEND_API_KEY` is missing or placeholder in non-production
+- [x] `sendWelcomeEmailJob` is registered on the Inngest serve route and executes welcome email delivery inside a durable retriable step
+- [x] Email verification completion and first-time OAuth user creation enqueue `app/user.welcome` with `{ userId, email, name, locale }` best-effort without failing auth if `inngest.send` rejects
+- [x] Unit and Postgres integration tests verify email rendering, console fallback, Inngest step execution, and non-blocking auth hook dispatch

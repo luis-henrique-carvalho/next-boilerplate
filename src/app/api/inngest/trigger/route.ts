@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { inngest } from "@/lib/inngest/client";
+import { TASK_PROCESS_EVENT } from "@/lib/inngest/events";
 import { getCurrentSession } from "@/lib/session.server";
 
 const triggerInngestSchema = z.object({
@@ -45,7 +46,7 @@ export async function POST(req: Request) {
   try {
     const taskId = parsed.data.taskId ?? `task_${Date.now()}`;
     const result = await inngest.send({
-      name: "app/task.process",
+      name: TASK_PROCESS_EVENT,
       data: {
         taskId,
         userId: session.user.id,

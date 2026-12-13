@@ -23,5 +23,137 @@
     "dashboard": "Dashboard",
     "home": "Landing page",
     "account": "Profile & session"
+  },
+  "cards": {
+    "revenue": {
+      "title": "Total Revenue",
+      "trend": "+12.5%",
+      "headline": "Trending up this month",
+      "description": "Visitors for the last 6 months"
+    },
+    "customers": {
+      "title": "New Customers",
+      "trend": "-20%",
+      "headline": "Down 20% this period",
+      "description": "Acquisition needs attention"
+    },
+    "accounts": {
+      "title": "Active Accounts",
+      "trend": "+12.5%",
+      "headline": "Strong user retention",
+      "description": "Engagement exceeds targets"
+    },
+    "growth": {
+      "title": "Growth Rate",
+      "trend": "+4.5%",
+      "headline": "Steady performance increase",
+      "description": "Meets growth projections"
+    }
+  },
+  "chart": {
+    "title": "Total Visitors",
+    "descriptionDesktop": "Total for the last 3 months",
+    "descriptionMobile": "Last 3 months",
+    "selectPlaceholder": "Last 3 months",
+    "selectAriaLabel": "Select time range",
+    "ranges": {
+      "90d": "Last 3 months",
+      "30d": "Last 30 days",
+      "7d": "Last 7 days"
+    },
+    "series": {
+      "visitors": "Visitors",
+      "desktop": "Desktop",
+      "mobile": "Mobile"
+    }
+  },
+  "table": {
+    "selectAll": "Select all",
+    "selectRow": "Select row",
+    "dragToReorder": "Drag to reorder",
+    "assignReviewer": "Assign reviewer",
+    "savingRow": "Saving {header}",
+    "saveSuccess": "Done",
+    "saveError": "Error",
+    "noResults": "No results.",
+    "columns": {
+      "header": "Header",
+      "type": "Section Type",
+      "status": "Status",
+      "target": "Target",
+      "limit": "Limit",
+      "reviewer": "Reviewer"
+    },
+    "types": {
+      "Cover page": "Cover page",
+      "Cover Page": "Cover Page",
+      "Table of contents": "Table of contents",
+      "Table of Contents": "Table of Contents",
+      "Executive Summary": "Executive Summary",
+      "Technical Approach": "Technical Approach",
+      "Narrative": "Narrative",
+      "Technical content": "Technical content",
+      "Plain language": "Plain language",
+      "Legal": "Legal",
+      "Visual": "Visual",
+      "Financial": "Financial",
+      "Research": "Research",
+      "Planning": "Planning",
+      "Design": "Design",
+      "Capabilities": "Capabilities",
+      "Focus Documents": "Focus Documents"
+    },
+    "statuses": {
+      "Done": "Done",
+      "In Process": "In Process",
+      "In Progress": "In Progress",
+      "Not Started": "Not Started"
+    },
+    "actions": {
+      "openMenu": "Open menu",
+      "edit": "Edit",
+      "copy": "Make a copy",
+      "favorite": "Favorite",
+      "delete": "Delete"
+    },
+    "toolbar": {
+      "viewLabel": "View",
+      "selectView": "Select a view",
+      "columns": "Columns",
+      "addSection": "Add Section",
+      "views": {
+        "outline": "Outline",
+        "pastPerformance": "Past Performance",
+        "keyPersonnel": "Key Personnel",
+        "focusDocuments": "Focus Documents"
+      }
+    },
+    "pagination": {
+      "selectedRows": "{selected} of {total} row(s) selected.",
+      "rowsPerPage": "Rows per page",
+      "pageOf": "Page {page} of {total}",
+      "firstPage": "Go to first page",
+      "previousPage": "Go to previous page",
+      "nextPage": "Go to next page",
+      "lastPage": "Go to last page"
+    },
+    "viewer": {
+      "description": "Showing total visitors for the last 6 months",
+      "trendSummary": "Trending up by 5.2% this month",
+      "trendDetails": "Showing total visitors for the last 6 months. This sample layout demonstrates responsive multi-line wrapping in the detail drawer.",
+      "typePlaceholder": "Select a type",
+      "statusPlaceholder": "Select a status",
+      "reviewerPlaceholder": "Select a reviewer",
+      "submit": "Submit",
+      "done": "Done",
+      "months": {
+        "January": "January",
+        "February": "February",
+        "March": "March",
+        "April": "April",
+        "May": "May",
+        "June": "June"
+      }
+    }
   }
 }

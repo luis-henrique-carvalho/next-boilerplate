@@ -17,7 +17,14 @@ import {
   resolveAiProvider,
   resolveAiProviderApiKey,
 } from "@/lib/ai/ai-models.server";
+import { sendWelcomeEmail } from "@/lib/email/welcome.server";
 import { inngest } from "./client";
+import {
+  TASK_PROCESS_EVENT,
+  USER_WELCOME_EVENT,
+  taskProcessEventDataSchema,
+  userWelcomeEventDataSchema,
+} from "./events";
 
 type InngestStepTools = GetStepTools<typeof inngest>;
 
@@ -99,9 +106,52 @@ export const runAiInferenceJob = inngest.createFunction(
 );
 
 /**
- * Example 1: Event-driven Background Job
- * Triggered by sending an event with name: 'app/task.process'
- * Demonstrates multi-step durable execution with retries and sleep.
+ * Validates `app/user.welcome` payload and delivers the localized welcome email inside a durable step.
+ */
+export async function executeWelcomeEmail({
+  event,
+  step,
+}: {
+  event: { data: unknown };
+  step: InngestStepTools;
+}) {
+  const parsed = userWelcomeEventDataSchema.safeParse(event.data);
+  if (!parsed.success) {
+    throw new NonRetriableError(
+      `Invalid welcome email payload: ${parsed.error.issues[0]?.message ?? "validation failed"}`,
+    );
+  }
+
+  const delivery = await step.run("send-welcome-email", async () => {
+    return sendWelcomeEmail({
+      to: parsed.data.email,
+      name: parsed.data.name,
+      locale: parsed.data.locale,
+    });
+  });
+
+  return {
+    userId: parsed.data.userId,
+    ...delivery,
+  };
+}
+
+/**
+ * Durable onboarding BackgroundJob that sends a localized welcome email after verification or OAuth sign-up.
+ */
+export const sendWelcomeEmailJob = inngest.createFunction(
+  {
+    id: "send-welcome-email-job",
+    name: "Send Welcome Email Background Job",
+    retries: 3,
+    idempotency: "event.data.userId",
+  },
+  { event: USER_WELCOME_EVENT },
+  executeWelcomeEmail,
+);
+
+/**
+ * Generic event-driven BackgroundJob template (`app/task.process`) behind `/api/inngest/trigger`.
  */
 export const processTaskBackgroundJob = inngest.createFunction(
   {
@@ -109,28 +159,19 @@ export const processTaskBackgroundJob = inngest.createFunction(
     name: "Process Task Background Job",
     retries: 3,
   },
-  { event: "app/task.process" },
+  { event: TASK_PROCESS_EVENT },
   async ({ event, step }) => {
-    // Step 1: Initialize background task
-    const initialResult = await step.run("init-task", async () => {
-      console.log(
-        "Starting background processing for task payload:",
-        event.data,
+    const parsed = taskProcessEventDataSchema.safeParse(event.data);
+    if (!parsed.success) {
+      throw new NonRetriableError(
+        `Invalid task payload: ${parsed.error.issues[0]?.message ?? "validation failed"}`,
       );
-      return {
-        taskId: event.data?.taskId || "task_default",
-        status: "initialized",
-      };
-    });
+    }
 
-    // Step 2: Pause or simulate asynchronous workflow delays
-    await step.sleep("wait-for-processing", "2s");
-
-    // Step 3: Complete background processing
-    const completedResult = await step.run("complete-task", async () => {
-      console.log("Completed processing task:", initialResult.taskId);
+    const result = await step.run("execute-background-task", async () => {
       return {
-        taskId: initialResult.taskId,
+        taskId: parsed.data.taskId,
+        userId: parsed.data.userId ?? null,
         status: "completed",
         completedAt: new Date().toISOString(),
       };
@@ -138,33 +179,32 @@ export const processTaskBackgroundJob = inngest.createFunction(
 
     return {
       success: true,
-      data: completedResult,
+      data: result,
     };
   },
 );
 
 /**
- * Example 2: Scheduled Cron Job
- * Triggered automatically on a recurring schedule (e.g. daily at midnight: '0 0 * * *')
+ * Scheduled daily maintenance cron skeleton (`0 0 * * *` UTC).
+ * Extend `run-daily-maintenance` with cleanup, digest, or sync queries as domain models grow.
  */
 export const dailySyncScheduledJob = inngest.createFunction(
   {
-    id: "daily-sync-job",
-    name: "Daily Sync Scheduled Cron Job",
+    id: "daily-maintenance-job",
+    name: "Daily Maintenance Scheduled Cron Job",
   },
-  { cron: "0 0 * * *" }, // Runs every day at 00:00 UTC
+  { cron: "0 0 * * *" },
   async ({ step }) => {
-    const syncResult = await step.run("run-scheduled-sync", async () => {
-      console.log("Running scheduled daily maintenance & sync...");
+    const summary = await step.run("run-daily-maintenance", async () => {
       return {
-        syncedRecords: 0,
-        syncedAt: new Date().toISOString(),
+        processedRecords: 0,
+        executedAt: new Date().toISOString(),
       };
     });
 
     return {
       success: true,
-      summary: syncResult,
+      summary,
     };
   },
 );

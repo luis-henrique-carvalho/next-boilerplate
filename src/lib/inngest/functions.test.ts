@@ -2,7 +2,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { executeAiInference, runAiInferenceJob } from "./functions";
+import { resend } from "@/lib/resend";
+import {
+  executeAiInference,
+  executeWelcomeEmail,
+  runAiInferenceJob,
+  sendWelcomeEmailJob,
+} from "./functions";
 
 function createMockStep() {
   const openaiModel = vi.fn((opts: unknown) => ({
@@ -175,5 +181,81 @@ describe("runAiInferenceJob", () => {
     ).rejects.toThrow();
 
     expect(step.ai.infer).not.toHaveBeenCalled();
+  });
+});
+
+describe("sendWelcomeEmailJob", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+  });
+
+  it("configures the Inngest function with expected id", () => {
+    expect(sendWelcomeEmailJob.id()).toBe("send-welcome-email-job");
+  });
+
+  it("executes welcome email delivery inside a durable step.run", async () => {
+    vi.stubEnv("RESEND_API_KEY", "re_live_welcome_key");
+    vi.stubEnv("RESEND_FROM_EMAIL", "NotebookAi <hello@notebookai.test>");
+    const sendSpy = vi.spyOn(resend.emails, "send").mockResolvedValueOnce({
+      data: { id: "email_inngest_1" },
+      error: null,
+      headers: null,
+    });
+    const step = createMockStep();
+
+    const result = await executeWelcomeEmail({
+      event: {
+        data: {
+          userId: "usr_123",
+          email: "ada@example.com",
+          name: "Ada Lovelace",
+          locale: "pt-BR",
+        },
+      },
+      step: step as unknown as Parameters<
+        typeof executeWelcomeEmail
+      >[0]["step"],
+    });
+
+    expect(step.run).toHaveBeenCalledWith(
+      "send-welcome-email",
+      expect.any(Function),
+    );
+    expect(sendSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        from: "NotebookAi <hello@notebookai.test>",
+        to: "ada@example.com",
+        subject: expect.stringMatching(/boas-vindas|bem-vindo/i),
+      }),
+    );
+    expect(result).toEqual({
+      userId: "usr_123",
+      delivered: true,
+      mode: "resend",
+      id: "email_inngest_1",
+    });
+  });
+
+  it("rejects invalid app/user.welcome payloads before sending", async () => {
+    const step = createMockStep();
+
+    await expect(
+      executeWelcomeEmail({
+        event: {
+          data: {
+            userId: "",
+            email: "not-an-email",
+            name: "Ada",
+            locale: "en",
+          },
+        },
+        step: step as unknown as Parameters<
+          typeof executeWelcomeEmail
+        >[0]["step"],
+      }),
+    ).rejects.toThrow();
+
+    expect(step.run).not.toHaveBeenCalled();
   });
 });

@@ -23,5 +23,137 @@
     "dashboard": "Painel",
     "home": "Página inicial",
     "account": "Perfil e sessão"
+  },
+  "cards": {
+    "revenue": {
+      "title": "Receita total",
+      "trend": "+12,5%",
+      "headline": "Em alta neste mês",
+      "description": "Visitantes nos últimos 6 meses"
+    },
+    "customers": {
+      "title": "Novos clientes",
+      "trend": "-20%",
+      "headline": "Queda de 20% neste período",
+      "description": "Aquisição requer atenção"
+    },
+    "accounts": {
+      "title": "Contas ativas",
+      "trend": "+12,5%",
+      "headline": "Forte retenção de usuários",
+      "description": "Engajamento acima das metas"
+    },
+    "growth": {
+      "title": "Taxa de crescimento",
+      "trend": "+4,5%",
+      "headline": "Aumento contínuo de desempenho",
+      "description": "Atende às projeções de crescimento"
+    }
+  },
+  "chart": {
+    "title": "Total de visitantes",
+    "descriptionDesktop": "Total dos últimos 3 meses",
+    "descriptionMobile": "Últimos 3 meses",
+    "selectPlaceholder": "Últimos 3 meses",
+    "selectAriaLabel": "Selecionar período",
+    "ranges": {
+      "90d": "Últimos 3 meses",
+      "30d": "Últimos 30 dias",
+      "7d": "Últimos 7 dias"
+    },
+    "series": {
+      "visitors": "Visitantes",
+      "desktop": "Desktop",
+      "mobile": "Dispositivos móveis"
+    }
+  },
+  "table": {
+    "selectAll": "Selecionar tudo",
+    "selectRow": "Selecionar linha",
+    "dragToReorder": "Arraste para reordenar",
+    "assignReviewer": "Atribuir revisor",
+    "savingRow": "Salvando {header}",
+    "saveSuccess": "Concluído",
+    "saveError": "Erro",
+    "noResults": "Nenhum resultado.",
+    "columns": {
+      "header": "Cabeçalho",
+      "type": "Tipo de seção",
+      "status": "Status",
+      "target": "Meta",
+      "limit": "Limite",
+      "reviewer": "Revisor"
+    },
+    "types": {
+      "Cover page": "Capa",
+      "Cover Page": "Capa",
+      "Table of contents": "Sumário",
+      "Table of Contents": "Sumário",
+      "Executive Summary": "Resumo executivo",
+      "Technical Approach": "Abordagem técnica",
+      "Narrative": "Narrativa",
+      "Technical content": "Conteúdo técnico",
+      "Plain language": "Linguagem simples",
+      "Legal": "Jurídico",
+      "Visual": "Visual",
+      "Financial": "Financeiro",
+      "Research": "Pesquisa",
+      "Planning": "Planejamento",
+      "Design": "Design",
+      "Capabilities": "Capacidades",
+      "Focus Documents": "Documentos em foco"
+    },
+    "statuses": {
+      "Done": "Concluído",
+      "In Process": "Em andamento",
+      "In Progress": "Em andamento",
+      "Not Started": "Não iniciado"
+    },
+    "actions": {
+      "openMenu": "Abrir menu",
+      "edit": "Editar",
+      "copy": "Fazer cópia",
+      "favorite": "Favoritar",
+      "delete": "Excluir"
+    },
+    "toolbar": {
+      "viewLabel": "Visualização",
+      "selectView": "Selecionar visualização",
+      "columns": "Colunas",
+      "addSection": "Adicionar seção",
+      "views": {
+        "outline": "Estrutura",
+        "pastPerformance": "Desempenho anterior",
+        "keyPersonnel": "Equipe principal",
+        "focusDocuments": "Documentos em foco"
+      }
+    },
+    "pagination": {
+      "selectedRows": "{selected} de {total} linha(s) selecionada(s).",
+      "rowsPerPage": "Linhas por página",
+      "pageOf": "Página {page} de {total}",
+      "firstPage": "Ir para a primeira página",
+      "previousPage": "Ir para a página anterior",
+      "nextPage": "Ir para a próxima página",
+      "lastPage": "Ir para a última página"
+    },
+    "viewer": {
+      "description": "Exibindo o total de visitantes dos últimos 6 meses",
+      "trendSummary": "Alta de 5,2% neste mês",
+      "trendDetails": "Exibindo o total de visitantes dos últimos 6 meses. Este layout de exemplo demonstra a quebra de linha responsiva no painel de detalhes.",
+      "typePlaceholder": "Selecionar tipo",
+      "statusPlaceholder": "Selecionar status",
+      "reviewerPlaceholder": "Selecionar revisor",
+      "submit": "Enviar",
+      "done": "Concluído",
+      "months": {
+        "January": "Janeiro",
+        "February": "Fevereiro",
+        "March": "Março",
+        "April": "Abril",
+        "May": "Maio",
+        "June": "Junho"
+      }
+    }
   }
 }

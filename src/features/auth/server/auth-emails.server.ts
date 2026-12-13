@@ -3,9 +3,12 @@ import "server-only";
 import { createTranslator } from "next-intl";
 import { loadMessages } from "@/i18n/messages";
 import { type AppLocale, isAppLocale, routing } from "@/i18n/routing";
+import {
+  getEmailSender,
+  isLiveEmailEnabled,
+  renderEmailLayout,
+} from "@/lib/email/transport.server";
 import { resend } from "@/lib/resend";
-
-const DEFAULT_FROM_EMAIL = "NotebookAi <onboarding@resend.dev>";
 
 type AuthEmailKind = "verification" | "passwordReset";
 
@@ -133,15 +136,6 @@ export function resolveLocaleFromRequest(request?: Request): AppLocale {
   );
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
 async function buildEmailContent(
   kind: AuthEmailKind,
   locale: AppLocale,
@@ -157,49 +151,17 @@ async function buildEmailContent(
 
   const displayName = recipientName.trim() || t("fallbackRecipient");
   const subject = t(`${kind}.subject`);
-  const heading = t(`${kind}.heading`);
-  const greeting = t(`${kind}.greeting`, { name: displayName });
-  const body = t(`${kind}.body`);
-  const ctaLabel = t(`${kind}.ctaLabel`);
-  const fallbackLabel = t(`${kind}.fallbackLabel`);
-  const footer = t(`${kind}.footer`);
-  const safeUrl = escapeHtml(url);
-
-  const html = [
-    `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; color: #18181b;">`,
-    `  <h1 style="font-size: 20px; margin: 0 0 16px;">${escapeHtml(heading)}</h1>`,
-    `  <p style="margin: 0 0 12px;">${escapeHtml(greeting)}</p>`,
-    `  <p style="margin: 0 0 24px; line-height: 1.5;">${escapeHtml(body)}</p>`,
-    `  <p style="margin: 0 0 24px;">`,
-    `    <a href="${safeUrl}" style="display: inline-block; padding: 10px 18px; background: #18181b; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 500;">${escapeHtml(ctaLabel)}</a>`,
-    `  </p>`,
-    `  <p style="margin: 0 0 8px; font-size: 13px; color: #52525b;">${escapeHtml(fallbackLabel)}</p>`,
-    `  <p style="margin: 0 0 24px; font-size: 13px; word-break: break-all; color: #27272a;">${safeUrl}</p>`,
-    `  <hr style="border: 0; border-top: 1px solid #e4e4e7; margin: 24px 0;" />`,
-    `  <p style="margin: 0; font-size: 12px; color: #71717a;">${escapeHtml(footer)}</p>`,
-    `</div>`,
-  ].join("\n");
-
-  const text = [
-    heading,
-    "",
-    greeting,
-    "",
-    body,
-    "",
-    `${ctaLabel}: ${url}`,
-    "",
-    footer,
-  ].join("\n");
+  const { html, text } = renderEmailLayout({
+    heading: t(`${kind}.heading`),
+    greeting: t(`${kind}.greeting`, { name: displayName }),
+    body: t(`${kind}.body`),
+    ctaLabel: t(`${kind}.ctaLabel`),
+    ctaUrl: url,
+    fallbackLabel: t(`${kind}.fallbackLabel`),
+    footer: t(`${kind}.footer`),
+  });
 
   return { subject, html, text };
-}
-
-function hasLiveResendKey(): boolean {
-  const key = process.env.RESEND_API_KEY?.trim();
-  return Boolean(
-    key && key !== "re_your_api_key_here" && key !== "re_placeholder",
-  );
 }
 
 function isLocalhostUrl(url: string): boolean {
@@ -225,7 +187,7 @@ async function deliverAuthEmail(
     url,
   );
 
-  if (!hasLiveResendKey()) {
+  if (!isLiveEmailEnabled()) {
     const isProduction = process.env.NODE_ENV === "production";
     if (isProduction && !isLocalhostUrl(url)) {
       throw new Error("RESEND_API_KEY must be configured in production");
@@ -241,7 +203,7 @@ async function deliverAuthEmail(
     return;
   }
 
-  const from = process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
+  const from = getEmailSender();
   const { error } = await resend.emails.send({
     from,
     to: user.email,

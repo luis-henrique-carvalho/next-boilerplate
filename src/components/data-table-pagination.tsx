@@ -6,6 +6,7 @@ import {
   ChevronsLeftIcon,
   ChevronsRightIcon,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -44,15 +45,17 @@ export function DataTablePagination({
   onPreviousPage,
   onNextPage,
 }: DataTablePaginationProps) {
+  const t = useTranslations("Dashboard.table.pagination");
+
   return (
     <div className="flex items-center justify-between px-4">
       <div className="hidden flex-1 text-sm text-muted-foreground lg:flex">
-        {selectedCount} of {totalCount} row(s) selected.
+        {t("selectedRows", { selected: selectedCount, total: totalCount })}
       </div>
       <div className="flex w-full items-center gap-8 lg:w-fit">
         <div className="hidden items-center gap-2 lg:flex">
           <Label htmlFor="rows-per-page" className="text-sm font-medium">
-            Rows per page
+            {t("rowsPerPage")}
           </Label>
           <Select
             value={`${pageSize}`}
@@ -79,7 +82,7 @@ export function DataTablePagination({
           </Select>
         </div>
         <div className="flex w-fit items-center justify-center text-sm font-medium">
-          Page {pageIndex + 1} of {pageCount}
+          {t("pageOf", { page: pageIndex + 1, total: pageCount })}
         </div>
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <Button
@@ -88,8 +91,8 @@ export function DataTablePagination({
             onClick={() => onPageIndexChange(0)}
             disabled={!canPreviousPage}
           >
-            <span className="sr-only">Go to first page</span>
-            <ChevronsLeftIcon />
+            <span className="sr-only">{t("firstPage")}</span>
+            <ChevronsLeftIcon aria-hidden="true" />
           </Button>
           <Button
             variant="outline"
@@ -98,8 +101,8 @@ export function DataTablePagination({
             onClick={onPreviousPage}
             disabled={!canPreviousPage}
           >
-            <span className="sr-only">Go to previous page</span>
-            <ChevronLeftIcon />
+            <span className="sr-only">{t("previousPage")}</span>
+            <ChevronLeftIcon aria-hidden="true" />
           </Button>
           <Button
             variant="outline"
@@ -108,8 +111,8 @@ export function DataTablePagination({
             onClick={onNextPage}
             disabled={!canNextPage}
           >
-            <span className="sr-only">Go to next page</span>
-            <ChevronRightIcon />
+            <span className="sr-only">{t("nextPage")}</span>
+            <ChevronRightIcon aria-hidden="true" />
           </Button>
           <Button
             variant="outline"
@@ -118,8 +121,8 @@ export function DataTablePagination({
             onClick={() => onPageIndexChange(pageCount - 1)}
             disabled={!canNextPage}
           >
-            <span className="sr-only">Go to last page</span>
-            <ChevronsRightIcon />
+            <span className="sr-only">{t("lastPage")}</span>
+            <ChevronsRightIcon aria-hidden="true" />
           </Button>
         </div>
       </div>

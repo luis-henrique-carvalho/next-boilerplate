@@ -15,6 +15,8 @@ vi.mock("server-only", () => ({}));
 import { account, session, user, verification } from "@/db/schema";
 import { loadMessages } from "@/i18n/messages";
 import { createAuth } from "@/lib/auth";
+import { inngest } from "@/lib/inngest/client";
+import { USER_WELCOME_EVENT } from "@/lib/inngest/events";
 import { resend } from "@/lib/resend";
 import { createTestDb } from "@/test-utils/postgres-db";
 import {
@@ -599,5 +601,96 @@ describe("Better Auth PostgreSQL integration", () => {
 
     unregisterSuccess();
     clearBeforeUserDeleteHooks();
+  });
+
+  it("dispatches app/user.welcome after email verification and on verified OAuth user creation without blocking auth if inngest.send rejects", async () => {
+    if (!ctx) throw new Error("Test DB not initialized");
+
+    vi.stubEnv("RESEND_API_KEY", "re_your_api_key_here");
+    vi.stubEnv("BETTER_AUTH_SECRET", "test-secret-for-welcome-hook-0123456789");
+    vi.stubEnv("BETTER_AUTH_URL", "http://localhost:3000");
+
+    let verificationUrl = "";
+    vi.spyOn(console, "info").mockImplementation((_tag, payload) => {
+      if (
+        typeof payload === "object" &&
+        payload !== null &&
+        "url" in payload &&
+        typeof payload.url === "string"
+      ) {
+        verificationUrl = payload.url;
+      }
+    });
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const inngestSendSpy = vi
+      .spyOn(inngest, "send")
+      .mockResolvedValueOnce({ ids: ["evt_1"] } as never)
+      .mockRejectedValueOnce(new Error("Inngest dev server offline"));
+
+    const auth = createAuth(ctx.db);
+    const email = `welcome-verify-${randomUUID()}@example.com`;
+    createdEmails.push(email);
+
+    await auth.handler(
+      new Request("http://localhost:3000/api/auth/sign-up/email", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          referer: "http://localhost:3000/pt-BR/sign-up",
+        },
+        body: JSON.stringify({
+          name: "Ada Lovelace",
+          email,
+          password: "StrongPassword123!",
+        }),
+      }),
+    );
+
+    expect(inngestSendSpy).not.toHaveBeenCalled();
+
+    const token = extractQueryParam(verificationUrl, "token");
+    const verifyResponse = await auth.handler(
+      new Request(
+        `http://localhost:3000/api/auth/verify-email?token=${encodeURIComponent(token)}`,
+        {
+          method: "GET",
+          headers: {
+            cookie: "NEXT_LOCALE=pt-BR",
+          },
+        },
+      ),
+    );
+    expect(verifyResponse.ok).toBe(true);
+
+    expect(inngestSendSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: USER_WELCOME_EVENT,
+        data: expect.objectContaining({
+          email,
+          name: "Ada Lovelace",
+          locale: "pt-BR",
+        }),
+      }),
+    );
+
+    // Verified OAuth-like user creation triggers welcome hook even if inngest.send rejects
+    const oauthEmail = `welcome-oauth-${randomUUID()}@example.com`;
+    createdEmails.push(oauthEmail);
+
+    const internalAdapter = (await auth.$context).internalAdapter;
+    const oauthUser = await internalAdapter.createUser(
+      {
+        email: oauthEmail,
+        name: "OAuth User",
+        emailVerified: true,
+      },
+      { method: "oauth" },
+    );
+    expect(oauthUser.email).toBe(oauthEmail);
+    expect(inngestSendSpy).toHaveBeenCalledTimes(2);
+    expect(warnSpy).toHaveBeenCalledWith(
+      "[auth] Failed to enqueue welcome email job",
+      expect.any(Error),
+    );
   });
 });

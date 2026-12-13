@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -26,8 +27,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-
-export const description = "An interactive area chart";
 
 const chartData = [
   { date: "2024-04-01", desktop: 222, mobile: 150 },
@@ -123,29 +122,33 @@ const chartData = [
   { date: "2024-06-30", desktop: 446, mobile: 400 },
 ];
 
-const chartConfig = {
-  visitors: {
-    label: "Visitors",
-  },
-  desktop: {
-    label: "Desktop",
-    color: "var(--primary)",
-  },
-  mobile: {
-    label: "Mobile",
-    color: "var(--primary)",
-  },
-} satisfies ChartConfig;
-
 export function ChartAreaInteractive() {
+  const t = useTranslations("Dashboard.chart");
+  const locale = useLocale();
   const isMobile = useIsMobile();
   const [selectedTimeRange, setSelectedTimeRange] = React.useState<
     string | null
   >(null);
   const timeRange = selectedTimeRange ?? (isMobile ? "7d" : "90d");
 
-  const filteredData = chartData.filter((item) => {
-    const date = new Date(item.date);
+  const chartConfig = React.useMemo<ChartConfig>(
+    () => ({
+      visitors: {
+        label: t("series.visitors"),
+      },
+      desktop: {
+        label: t("series.desktop"),
+        color: "var(--primary)",
+      },
+      mobile: {
+        label: t("series.mobile"),
+        color: "var(--primary)",
+      },
+    }),
+    [t],
+  );
+
+  const filteredData = React.useMemo(() => {
     const referenceDate = new Date("2024-06-30");
     let daysToSubtract = 90;
     if (timeRange === "30d") {
@@ -155,18 +158,19 @@ export function ChartAreaInteractive() {
     }
     const startDate = new Date(referenceDate);
     startDate.setDate(startDate.getDate() - daysToSubtract);
-    return date >= startDate;
-  });
+
+    return chartData.filter((item) => new Date(item.date) >= startDate);
+  }, [timeRange]);
 
   return (
     <Card className="@container/card">
       <CardHeader>
-        <CardTitle>Total Visitors</CardTitle>
+        <CardTitle>{t("title")}</CardTitle>
         <CardDescription>
           <span className="hidden @[540px]/card:block">
-            Total for the last 3 months
+            {t("descriptionDesktop")}
           </span>
-          <span className="@[540px]/card:hidden">Last 3 months</span>
+          <span className="@[540px]/card:hidden">{t("descriptionMobile")}</span>
         </CardDescription>
         <CardAction>
           <ToggleGroup
@@ -178,9 +182,9 @@ export function ChartAreaInteractive() {
             variant="outline"
             className="hidden *:data-[slot=toggle-group-item]:px-4! @[767px]/card:flex"
           >
-            <ToggleGroupItem value="90d">Last 3 months</ToggleGroupItem>
-            <ToggleGroupItem value="30d">Last 30 days</ToggleGroupItem>
-            <ToggleGroupItem value="7d">Last 7 days</ToggleGroupItem>
+            <ToggleGroupItem value="90d">{t("ranges.90d")}</ToggleGroupItem>
+            <ToggleGroupItem value="30d">{t("ranges.30d")}</ToggleGroupItem>
+            <ToggleGroupItem value="7d">{t("ranges.7d")}</ToggleGroupItem>
           </ToggleGroup>
           <Select
             value={timeRange}
@@ -193,19 +197,19 @@ export function ChartAreaInteractive() {
             <SelectTrigger
               className="flex w-40 **:data-[slot=select-value]:block **:data-[slot=select-value]:truncate @[767px]/card:hidden"
               size="sm"
-              aria-label="Select a value"
+              aria-label={t("selectAriaLabel")}
             >
-              <SelectValue placeholder="Last 3 months" />
+              <SelectValue placeholder={t("selectPlaceholder")} />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
               <SelectItem value="90d" className="rounded-lg">
-                Last 3 months
+                {t("ranges.90d")}
               </SelectItem>
               <SelectItem value="30d" className="rounded-lg">
-                Last 30 days
+                {t("ranges.30d")}
               </SelectItem>
               <SelectItem value="7d" className="rounded-lg">
-                Last 7 days
+                {t("ranges.7d")}
               </SelectItem>
             </SelectContent>
           </Select>
@@ -252,9 +256,10 @@ export function ChartAreaInteractive() {
               minTickGap={32}
               tickFormatter={(value) => {
                 const date = new Date(value);
-                return date.toLocaleDateString("en-US", {
+                return date.toLocaleDateString(locale, {
                   month: "short",
                   day: "numeric",
+                  timeZone: "UTC",
                 });
               }}
             />
@@ -263,9 +268,10 @@ export function ChartAreaInteractive() {
               content={
                 <ChartTooltipContent
                   labelFormatter={(value) => {
-                    return new Date(value).toLocaleDateString("en-US", {
+                    return new Date(value).toLocaleDateString(locale, {
                       month: "short",
                       day: "numeric",
+                      timeZone: "UTC",
                     });
                   }}
                   indicator="dot"
