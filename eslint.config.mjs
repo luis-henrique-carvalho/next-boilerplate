@@ -116,6 +116,20 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    files: [
+      "src/**/*.server.ts",
+      "src/app/api/**/*.ts",
+      "src/features/*/server/**/*.ts",
+      "src/db/**/*.ts",
+      "src/lib/auth.ts",
+      "src/lib/inngest/**/*.ts",
+    ],
+    ignores: ["**/*.test.ts", "**/*.spec.ts"],
+    rules: {
+      "no-console": "error",
+    },
+  },
+  {
     files: ["**/*.test.{ts,tsx}", "**/*.spec.{ts,tsx}"],
     rules: {
       "react/no-multi-comp": "off",

@@ -7,17 +7,17 @@ End-to-end workflow combining Matt Pocock's engineering skills, Antigravity suba
 Matt Pocock skills originate from Claude Code conventions. In Antigravity, apply these mappings automatically:
 
 - `"Call the Skill tool with <name>"` → read `.agents/skills/<name>/SKILL.md` with `read_file` (falling back to `~/.gemini/config/skills/<name>/SKILL.md` or `~/.gemini/config/plugins/*/skills/<name>/SKILL.md` if not in the workspace).
-- Interview rounds (`/grill-with-docs`, `/grilling`, or open requirements) → try `ask_question`; if `ask_question` fails (e.g., global hook/permission conflict), **ask the questions in plain text and wait for the user's reply** — never invent or assume product/UI/scope choices.
+- Interview & alignment rounds (`/grill-with-docs`, `/grilling`, `/to-tickets` breakdown, or open requirements) → **always call `ask_question`** so the user can select options in Antigravity's native UI component (recommended option first, prefixed with `(Recommended)`). Fall back to plain text only if `ask_question` fails.
 - Subagent delegation (`codebase-researcher`, `backend-builder`, `frontend-builder`, `test-verifier`) → use `invoke_subagent` (`Workspace="inherit"` for read-only tasks, `Workspace="share"` or `"branch"` when editing files concurrently).
 - **Tracker path override**: this repo stores specs and tickets under `.scratch/<feature-slug>/` (see `docs/agents/issue-tracker.md`), **not** `docs/specs/` or `docs/tickets/`. Always state the real `.scratch/` paths in subagent briefs so global agents look in the right place.
 
 ## 2. Entry Modes (Always Enforced)
 
-- **Mode A — Full Flow (`/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` or `/implement-spec`)**: default for multi-session or complex features.
+- **Mode A — Full Flow (`/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement` or `/implement-spec`)**: default for multi-session, complex features, or any feature planning request (route planning through `.scratch/<feature-slug>/` instead of `docs/plans/`).
 - **Mode B — Direct Feature Request (user asks in plain text without `/` commands)**:
   1. Do **not** implement a full multi-layer feature solo in the main agent.
-  2. First dispatch `codebase-researcher` (`invoke_subagent`) to inspect affected files, and ask any open product/UX/scope questions (proposing `/grill-with-docs` → `.scratch/<feature-slug>/` if the scope spans multiple screens/flows). Wait for confirmation before editing.
-  3. Follow Steps 3–7 below (feature branch, mandatory subagent delegation, `./.agents/scripts/verify.sh`, commit, Alibaba OCR, `/pr`, `/retro`).
+  2. First dispatch `codebase-researcher` (`invoke_subagent`) to inspect affected files, and align open product/UX/scope choices via `ask_question` (running `/grill-with-docs` → `.scratch/<feature-slug>/` if the scope spans multiple screens/flows). Wait for confirmation before editing.
+  3. Follow Steps 3–7 below (feature branch, mandatory subagent delegation, per-ticket commits, `./.agents/scripts/verify.sh`, Alibaba OCR, `/pr`, `/retro`).
 
 ## 3. Main Flow (`idea → ship`)
 
@@ -41,15 +41,17 @@ Matt Pocock skills originate from Claude Code conventions. In Antigravity, apply
      - **Unit (`src/**/*.test.ts`, Vitest `node`)**: domain rules, Zod schemas, pure helpers.
      - **Integration (`src/**/*.test.ts` + `src/**/*.test.tsx`)**: Drizzle + ephemeral PostgreSQL (`docker-compose.test.yml` on port `5437`, `tmpfs` RAM) managed automatically by Vitest `globalSetup`/`teardown` via `src/test-utils/test-postgres-lifecycle.ts` and `createTestDb()` (`src/test-utils/postgres-db.ts`), Next.js Route Handlers at HTTP boundaries, and Client Components/hooks (`jsdom` + Testing Library). Note: `async` Server Components are covered in E2E, not Vitest. Use `crypto.randomUUID()` + targeted `WHERE` deletes in DB tests; start the persistent dev Postgres (`docker-compose.yml`, port `5436`) with `pnpm db:up`. Run DB/E2E test suites one worktree at a time since `postgres-test` binds port `5437`.
      - **E2E (`e2e/<feature>.spec.ts`, Playwright + `e2e/helpers/e2e-harness.ts`)**: spins up and tears down `docker-compose.test.yml` via `e2e/global-setup.ts` automatically; covers critical user journeys, auth, async RSCs, and desktop/mobile layout checks (`pnpm test:e2e` / `./.agents/scripts/verify.sh --e2e`).
+   - **Commit per completed ticket/task**: keep commits small and bisectable on `feat/<feature-slug>`. Commit the spec/tickets/domain docs first (`docs(<slug>): add spec and tickets`), then commit each ticket as soon as its verification passes (`feat(<slug>): <ticket-summary>`) before starting or integrating the next wave — never batch 40–80+ files across multiple tickets into one mega-commit.
+   - **Protected config files**: edits to files matched by `.agents/scripts/guard_protected_files.py` (`next.config.ts`, `eslint.config.mjs`, `vitest.config.mts`, `playwright.config.ts`, `drizzle.config.ts`, `tsconfig.json`) require interactive `force_ask` approval — apply those edits from the foreground coordinator rather than inside background subagents so the approval prompt does not time out.
    - During TDD/ticket loops, run `./.agents/scripts/verify.sh --quick` inside `.worktrees/<feature-slug>` for fast feedback (Shadcn + TypeScript + ESLint + Vitest).
-   - For independent tickets in parallel (`/implement-spec` or parallel backend/frontend slices), give concurrent writers `Workspace="share"` (or `"branch"`) and integrate changes cleanly onto `feat/<feature-slug>`.
+   - For independent tickets in parallel, note that `Workspace="share"` branches from the root checkout (`master`), not `.worktrees/<feature-slug>`; either give parallel writers disjoint file ownership inside `.worktrees/<feature-slug>` (`Workspace="inherit"`) and commit each completed ticket's scoped files sequentially as it finishes, or merge `Workspace="share"` branches onto `feat/<feature-slug>` one ticket at a time.
 4. **Verify Checks & Quality Gates**
    - Run `./.agents/scripts/verify.sh` inside `.worktrees/<feature-slug>` (or `./.agents/scripts/verify.sh --e2e` whenever UI, auth, or routes changed).
    - **Frontend/UI changes**: audit modified UI files with `.agents/skills/web-design-guidelines/SKILL.md` (and `~/.gemini/config/skills/impeccable/SKILL.md`, `~/.gemini/config/skills/ux-heuristics/SKILL.md`, or Chrome DevTools `a11y-debugging` when building or polishing new screens).
    - **Large logic / architecture changes**: run `~/.gemini/config/plugins/ponytail/skills/ponytail-review/SKILL.md` to strip speculative abstractions or over-engineering before code review.
    - **Guardrails (`.agents/hooks.json`)**: `pre-commit.sh` blocks committing/staging `.env`/keys/secrets, and `guard_protected_files.py` gates edits to config/scripts or destructive git commands.
-5. **Commit, Push & Open PR (`/pr` + `gh`)**
-   - **Commit first on `feat/<feature-slug>`** inside `.worktrees/<feature-slug>` (never on `master`), push (`git push -u origin feat/<feature-slug>`), and open the PR with `gh pr create` structured via `.agents/skills/pr/SKILL.md` (linking `.scratch/<feature-slug>/spec.md`) so CI runs and the diff is frozen for review.
+5. **Push & Open PR (`/pr` + `gh`)**
+   - Ensure every completed ticket and doc update is committed cleanly per ticket on `feat/<feature-slug>` inside `.worktrees/<feature-slug>` (never on `master`), push (`git push -u origin feat/<feature-slug>`), and open the PR with `gh pr create` structured via `.agents/skills/pr/SKILL.md` (linking `.scratch/<feature-slug>/spec.md`) so CI runs and the diff is frozen for review.
 6. **Unbiased 100%-Coverage Code Review & Fix Loop (OCR Delegation)**
    - Dispatch a **fresh, independent review subagent** (never the implementer subagent, and never the main coordinator skimming a subset of files) with a clean context window and **zero implementation bias** — pass only the repo/branch pointers, `.scratch/<feature-slug>/spec.md`, `docs/agents/architecture.md`, and `GLOSSARY.md`, without implementer rationalizations or leading prompts.
    - Follow `.agents/skills/open-code-review-delegate/SKILL.md` using the Antigravity model subscription (no OCR API key required):

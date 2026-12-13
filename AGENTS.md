@@ -32,11 +32,11 @@ Vertical features under `src/features/<feature>/` (Next.js 16 App Router, RSC + 
 
 ### Antigravity workflow & subagents
 
-Follow `docs/agents/workflow.md` on **every** multi-file feature — both via `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement`/`/implement-spec` **and** on direct free-form feature requests:
+Follow `docs/agents/workflow.md` on **every** multi-file feature — both via `/grill-with-docs` → `/to-spec` → `/to-tickets` → `/implement`/`/implement-spec` **and** on planning or direct free-form feature requests:
 
-- **Align first**: if `.scratch/<feature-slug>/spec.md` does not exist for a non-trivial feature, align scope before coding (recommend `/grill-with-docs` → `/to-spec` → `/to-tickets` or confirm open choices). Use `ask_question`; if it errors, ask in plain text and wait — never guess user preferences.
-- **Mandatory subagents**: do not implement multi-layer features solo in the main agent. Delegate to `codebase-researcher`, `backend-builder`, `frontend-builder`, and `test-verifier`, passing `.scratch/` paths (never `docs/specs/` or `docs/tickets/`) and required skill paths (`read_file` `.agents/skills/<name>/SKILL.md` whenever a skill says `"Call the Skill tool with <name>"`).
+- **Plan & align in `.scratch/`**: dispatch `codebase-researcher` first, then run `/grill-with-docs` → `/to-spec` → `/to-tickets` under `.scratch/<feature-slug>/` (never `docs/plans/`, `docs/specs/`, or `docs/tickets/`). Use `ask_question` for every interview and ticket-review round so choices render in Antigravity's interactive UI; fall back to plain text only if `ask_question` fails.
+- **Mandatory subagents & per-ticket commits**: delegate implementation to `backend-builder`, `frontend-builder`, and `test-verifier` inside `.worktrees/<slug>`, passing `.scratch/` and required `.agents/skills/<name>/SKILL.md` paths, and commit each completed ticket separately on `feat/<slug>` once verified.
 
 ### Verification & code review
 
-Run `./.agents/scripts/verify.sh` (`--quick` during TDD; `--e2e` for UI/auth/route changes). Protected config/scripts and sensitive commits are guarded via `.agents/hooks.json`. Work in `.worktrees/<slug>` on `feat/<slug>`, commit, push, and open `/pr` (`gh pr create`) first; then dispatch an **independent, unbiased review subagent** (fresh context, 100% `reviewable_files` coverage via `ocr delegate preview` / `rule`), fix `Critical`/`High` findings, re-verify, and push updates to the PR before merge + `/retro`.
+Run `./.agents/scripts/verify.sh` (`--quick` during TDD; `--e2e` for UI/auth/route changes). Protected config/scripts and sensitive commits are guarded via `.agents/hooks.json` (edit protected config files from the foreground coordinator so approval prompts don't time out in background subagents). Work in `.worktrees/<slug>` on `feat/<slug>`, commit per ticket, push, and open `/pr` (`gh pr create`) first; then dispatch an **independent, unbiased review subagent** (fresh context, 100% `reviewable_files` coverage via `ocr delegate preview` / `rule`), fix `Critical`/`High` findings, re-verify, and push updates to the PR before merge + `/retro`.
