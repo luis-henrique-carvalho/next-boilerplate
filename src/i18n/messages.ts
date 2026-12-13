@@ -3,6 +3,8 @@ import type landing from "../../messages/en/landing.json";
 import type auth from "../../messages/en/auth.json";
 import type billing from "../../messages/en/billing.json";
 import type dashboard from "../../messages/en/dashboard.json";
+import type errors from "../../messages/en/errors.json";
+import type legal from "../../messages/en/legal.json";
 import type profile from "../../messages/en/profile.json";
 import type { AppLocale } from "./routing";
 
@@ -16,6 +18,8 @@ export const MESSAGE_NAMESPACES = {
   Auth: "auth",
   Billing: "billing",
   Dashboard: "dashboard",
+  Errors: "errors",
+  Legal: "legal",
   Profile: "profile",
 } as const;
 
@@ -27,6 +31,8 @@ export interface Messages {
   Auth: typeof auth;
   Billing: typeof billing;
   Dashboard: typeof dashboard;
+  Errors: typeof errors;
+  Legal: typeof legal;
   Profile: typeof profile;
 }
 

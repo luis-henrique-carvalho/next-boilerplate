@@ -1,0 +1,18 @@
+{
+  "runtime": {
+    "badge": "500",
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred while rendering this page. You can try again or return to the home page.",
+    "retry": "Try again",
+    "backHome": "Return home",
+    "referenceLabel": "Error reference"
+  },
+  "app": {
+    "badge": "Workspace Error",
+    "title": "Unable to load this view",
+    "description": "An unexpected error interrupted your workspace. Retry loading this section or return to the home page.",
+    "retry": "Try again",
+    "backHome": "Back to home",
+    "referenceLabel": "Error reference"
+  }
+}

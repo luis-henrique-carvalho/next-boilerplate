@@ -33,6 +33,7 @@ export default async function AppGroupLayout({
     "Profile",
     "Billing",
     "Auth",
+    "Errors",
   ]);
 
   return (

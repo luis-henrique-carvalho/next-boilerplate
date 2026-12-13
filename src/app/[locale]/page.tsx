@@ -1,6 +1,5 @@
 import {
   ArrowRightIcon,
-  BookOpenIcon,
   DatabaseIcon,
   FileTextIcon,
   GlobeIcon,
@@ -25,6 +24,7 @@ import { Separator } from "@/components/ui/separator";
 import { Typography } from "@/components/ui/typography";
 import { getConfiguredTrialDays } from "@/features/billing/billing.plans";
 import { PricingSection } from "@/features/billing/components/pricing-section";
+import { LandingFooter } from "@/features/landing/components/landing-footer";
 import { LandingHeader } from "@/features/landing/components/landing-header";
 import { Link } from "@/i18n/navigation";
 import { resolveAppLocale } from "@/i18n/routing";
@@ -56,14 +56,11 @@ export default async function LocaleHomePage({
   const { locale } = await params;
   setRequestLocale(resolveAppLocale(locale));
 
-  const [tCommon, tLanding, session] = await Promise.all([
-    getTranslations("Common"),
+  const [tLanding, session] = await Promise.all([
     getTranslations("Landing"),
     getCurrentSession(),
   ]);
   const trialDays = getConfiguredTrialDays();
-
-  const currentYear = new Date().getFullYear();
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
@@ -238,20 +235,7 @@ export default async function LocaleHomePage({
         </section>
       </main>
 
-      <footer className="border-t bg-background">
-        <div className="mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row sm:items-center sm:px-6">
-          <div className="flex items-center gap-2 font-medium text-foreground">
-            <BookOpenIcon className="size-4 text-primary" aria-hidden="true" />
-            <span>{tCommon("brandName")}</span>
-            <span className="font-normal text-muted-foreground">
-              {tLanding("footer.tagline")}
-            </span>
-          </div>
-          <Typography variant="muted">
-            {tLanding("footer.copyright", { year: currentYear })}
-          </Typography>
-        </div>
-      </footer>
+      <LandingFooter />
     </div>
   );
 }

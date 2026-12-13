@@ -24,7 +24,11 @@ export default async function AuthGroupLayout({
   }
 
   setRequestLocale(locale);
-  const messages = pickMessages(await loadMessages(locale), ["Common", "Auth"]);
+  const messages = pickMessages(await loadMessages(locale), [
+    "Common",
+    "Auth",
+    "Errors",
+  ]);
 
   return (
     <NextIntlClientProvider messages={messages}>

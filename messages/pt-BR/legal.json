@@ -1,0 +1,76 @@
+{
+  "backHome": "Voltar para o início",
+  "lastUpdatedLabel": "Última atualização",
+  "lastUpdatedDate": "Abril de 2026",
+  "boilerplateNote": "Este documento é um modelo estruturado de boilerplate SaaS. Substitua os dados da empresa, foro e endereços de contato antes do lançamento público.",
+  "terms": {
+    "metadata": {
+      "title": "Termos de Uso — NotebookAi",
+      "description": "Termos de Uso que regem o acesso e a utilização da plataforma NotebookAi."
+    },
+    "badge": "Legal",
+    "title": "Termos de Uso",
+    "subtitle": "Leia estes termos com atenção antes de criar uma conta ou utilizar o NotebookAi.",
+    "sections": {
+      "acceptance": {
+        "title": "1. Aceitação dos Termos",
+        "body": "Ao acessar ou utilizar o NotebookAi, você concorda com estes Termos de Uso e com nossa Política de Privacidade. Caso utilize o serviço em nome de uma organização, você declara ter autorização para representá-la."
+      },
+      "accounts": {
+        "title": "2. Contas e Segurança",
+        "body": "Você é responsável por manter a confidencialidade de suas credenciais e por todas as atividades realizadas em sua conta. Forneça dados de cadastro verdadeiros e nos notifique imediatamente sobre qualquer acesso não autorizado."
+      },
+      "billing": {
+        "title": "3. Assinaturas e Cobrança",
+        "body": "Os planos pagos são cobrados antecipadamente em ciclos mensais ou anuais por meio da Stripe. Você pode gerenciar, alterar ou cancelar sua assinatura a qualquer momento pelo portal de cobrança; o cancelamento passa a valer ao final do ciclo vigente."
+      },
+      "acceptableUse": {
+        "title": "4. Uso Aceitável",
+        "body": "Não é permitido usar a plataforma de forma abusiva, tentar acesso não autorizado a sistemas ou dados, distribuir código malicioso ou exceder limites razoáveis de uso prejudicando outros usuários."
+      },
+      "liability": {
+        "title": "5. Garantias e Limitação de Responsabilidade",
+        "body": "O serviço é fornecido no estado em que se encontra e conforme disponibilidade. Na extensão máxima permitida pela legislação aplicável, o NotebookAi limita sua responsabilidade agregada aos valores pagos nos doze meses anteriores à ocorrência."
+      },
+      "contact": {
+        "title": "6. Contato",
+        "body": "Dúvidas sobre estes Termos de Uso podem ser enviadas para legal@notebookai.example."
+      }
+    }
+  },
+  "privacy": {
+    "metadata": {
+      "title": "Política de Privacidade — NotebookAi",
+      "description": "Como o NotebookAi coleta, utiliza, armazena e protege seus dados pessoais."
+    },
+    "badge": "Legal",
+    "title": "Política de Privacidade",
+    "subtitle": "Esta política explica quais informações o NotebookAi coleta, como as utilizamos e quais são seus direitos.",
+    "sections": {
+      "collection": {
+        "title": "1. Dados que Coletamos",
+        "body": "Coletamos informações fornecidas diretamente por você no cadastro (como nome, e-mail e avatar de perfil), metadados de autenticação e sessão, identificadores de assinatura da Stripe e arquivos ou solicitações enviados na plataforma."
+      },
+      "usage": {
+        "title": "2. Como Utilizamos os Dados",
+        "body": "Utilizamos os dados coletados para autenticar sessões, entregar os recursos do espaço de trabalho, processar assinaturas, enviar e-mails transacionais, prevenir abusos e aprimorar a confiabilidade do serviço."
+      },
+      "processors": {
+        "title": "3. Operadores e Provedores Terceiros",
+        "body": "Contamos com provedores de infraestrutura — incluindo banco PostgreSQL, armazenamento de objetos compatível com S3, Stripe para pagamentos, Resend para e-mails transacionais e provedores de IA configurados — exclusivamente para operar o serviço."
+      },
+      "retention": {
+        "title": "4. Retenção de Dados e Seus Direitos",
+        "body": "Mantemos os dados da conta enquanto ela permanecer ativa ou pelo prazo exigido por lei. Conforme a legislação aplicável (incluindo LGPD), você pode solicitar acesso, correção, portabilidade ou exclusão de seus dados pessoais."
+      },
+      "security": {
+        "title": "5. Medidas de Segurança",
+        "body": "Aplicamos criptografia em trânsito, senhas com hash seguro, cookies de sessão assinados e controles de acesso por usuário no armazenamento de arquivos para proteger suas informações."
+      },
+      "contact": {
+        "title": "6. Contato de Privacidade",
+        "body": "Para exercer seus direitos de privacidade ou tirar dúvidas sobre esta política, entre em contato pelo e-mail privacy@notebookai.example."
+      }
+    }
+  }
+}

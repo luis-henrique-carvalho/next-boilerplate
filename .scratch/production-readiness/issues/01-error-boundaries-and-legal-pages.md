@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Runtime errors inside localized routes render branded localized recovery UI invoking `reset()` and offering a return-home link
-- [ ] Root `global-error.tsx` renders a clean fallback with reload control if the root layout fails
-- [ ] `/[locale]/terms` and `/[locale]/privacy` render structured, generic SaaS boilerplate sections in `en` and `pt-BR` with `Legal` i18n namespace parity
-- [ ] Landing footer and Auth forms include accessible links to localized Terms and Privacy pages
-- [ ] Component tests (`error.tsx` reset) and Playwright E2E checks pass on desktop and mobile
+- [x] Runtime errors inside localized routes render branded localized recovery UI invoking `reset()` and offering a return-home link
+- [x] Root `global-error.tsx` renders a clean fallback with reload control if the root layout fails
+- [x] `/[locale]/terms` and `/[locale]/privacy` render structured, generic SaaS boilerplate sections in `en` and `pt-BR` with `Legal` i18n namespace parity
+- [x] Landing footer and Auth forms include accessible links to localized Terms and Privacy pages
+- [x] Component tests (`error.tsx` reset) and Playwright E2E checks pass on desktop and mobile

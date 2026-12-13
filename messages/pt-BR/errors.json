@@ -1,0 +1,18 @@
+{
+  "runtime": {
+    "badge": "500",
+    "title": "Algo deu errado",
+    "description": "Ocorreu um erro inesperado ao carregar esta página. Você pode tentar novamente ou voltar para o início.",
+    "retry": "Tentar novamente",
+    "backHome": "Voltar para o início",
+    "referenceLabel": "Referência do erro"
+  },
+  "app": {
+    "badge": "Erro no painel",
+    "title": "Não foi possível carregar esta seção",
+    "description": "Um erro inesperado interrompeu seu espaço de trabalho. Tente recarregar esta seção ou volte para a página inicial.",
+    "retry": "Tentar novamente",
+    "backHome": "Voltar para o início",
+    "referenceLabel": "Referência do erro"
+  }
+}
