@@ -1,0 +1,12 @@
+apiVersion: 1
+
+providers:
+  - name: "NotebookAi"
+    orgId: 1
+    folder: "NotebookAi"
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /otel-lgtm/grafana/dashboards/notebookai
+      foldersFromFilesStructure: false

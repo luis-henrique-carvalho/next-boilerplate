@@ -221,7 +221,7 @@ Inngest functions are served at `/api/inngest` and can be triggered from authent
         OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
         ```
 
-     3. Run `pnpm dev` and open Grafana at `http://localhost:3001` to explore traces (Tempo), logs (Loki), and metrics (Prometheus). Browser runtime/boundary errors are sent to `/api/observability/client-error` (Zod-validated and rate-limited) and recorded as structured error logs + OTel span events.
+     3. Run `pnpm dev` and open Grafana at `http://localhost:3001` (pre-provisioned **NotebookAi Overview** dashboard under the `NotebookAi` folder, plus Tempo, Loki, and Prometheus). Browser runtime/boundary errors are sent to `/api/observability/client-error` (Zod-validated and rate-limited) and recorded as structured error logs + OTel span events.
      4. Stop the local observability container with `pnpm obs:down`.
 
    - **Production:** Point `OTEL_EXPORTER_OTLP_ENDPOINT` (and `OTEL_EXPORTER_OTLP_HEADERS` if required by your vendor) to any OTLP-compatible backend (Grafana Cloud, Honeycomb, Datadog, etc.). `@vercel/otel` is registered once in `src/instrumentation.ts`.

@@ -76,6 +76,8 @@ services:
       - "${OTEL_HTTP_PORT:-4318}:4318"
     volumes:
       - notebookai_otel_lgtm:/data
+      - ./docker/observability/grafana/provisioning/notebookai.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/notebookai.yaml:ro
+      - ./docker/observability/grafana/dashboards:/otel-lgtm/grafana/dashboards/notebookai:ro
 
 volumes:
   notebookai_pgdata:
