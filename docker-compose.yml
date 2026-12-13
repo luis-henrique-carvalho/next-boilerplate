@@ -65,8 +65,22 @@ services:
       - "${INNGEST_PORT:-8288}:8288"
       - "${INNGEST_CONNECT_PORT:-8289}:8289"
 
+  otel-lgtm:
+    image: grafana/otel-lgtm:latest
+    container_name: notebookai-otel-lgtm
+    profiles: ["observability"]
+    restart: unless-stopped
+    ports:
+      - "${GRAFANA_PORT:-3001}:3000"
+      - "${OTEL_GRPC_PORT:-4317}:4317"
+      - "${OTEL_HTTP_PORT:-4318}:4318"
+    volumes:
+      - notebookai_otel_lgtm:/data
+
 volumes:
   notebookai_pgdata:
     name: notebookai_pgdata
   notebookai_s3:
     name: notebookai_s3
+  notebookai_otel_lgtm:
+    name: notebookai_otel_lgtm

@@ -10,6 +10,7 @@ import {
   AVATAR_MAX_BYTES_LABEL,
 } from "@/features/profile/profile.schemas";
 import { validateImageBytes } from "@/lib/storage/image-validation.server";
+import { logger } from "@/lib/observability/logger.server";
 import {
   buildUserObjectKey,
   createPresignedUploadUrl,
@@ -84,9 +85,17 @@ export async function uploadUserAvatar(
 
   const previousKey = extractManagedAvatarKey(params.previousImageUrl);
   if (previousKey && previousKey !== storageKey) {
-    await deleteStorageObject(previousKey, params.client).catch(
-      () => undefined,
-    );
+    await deleteStorageObject(previousKey, params.client).catch((error) => {
+      logger.warn(
+        {
+          err: error,
+          userId: params.userId,
+          previousKey,
+          storageKey,
+        },
+        "Failed to delete replaced avatar object from storage",
+      );
+    });
   }
 
   return { imageUrl, storageKey };

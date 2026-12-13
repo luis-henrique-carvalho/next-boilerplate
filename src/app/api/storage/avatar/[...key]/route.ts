@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withObservability } from "@/lib/observability/api-route.server";
 import { streamStorageObjectResponse } from "@/lib/storage/s3-http.server";
 import {
   buildUserObjectKey,
@@ -10,7 +11,7 @@ const AVATAR_CACHE_CONTROL = "public, max-age=31536000, immutable";
 /**
  * Streams a user's stored avatar object from S3, strictly restricted to `users/<id>/avatar/<file>`.
  */
-export async function GET(
+async function handleGetAvatar(
   _request: Request,
   context: { params: Promise<{ key: string[] }> },
 ): Promise<Response> {
@@ -42,3 +43,8 @@ export async function GET(
 
   return response;
 }
+
+export const GET = withObservability(handleGetAvatar, {
+  route: "/api/storage/avatar/[...key]",
+  source: "storage",
+});

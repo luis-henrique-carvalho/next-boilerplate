@@ -8,6 +8,8 @@ import {
   S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { logger } from "@/lib/observability/logger.server";
+import { withSpan } from "@/lib/observability/tracer.server";
 
 export interface StoredObjectInput {
   key: string;
@@ -170,6 +172,27 @@ export function buildUserObjectKey(
 }
 
 /**
+ * Returns true when an S3 SDK error represents a missing object (NoSuchKey / NotFound / HTTP 404).
+ */
+export function isS3NotFoundError(error: unknown): boolean {
+  if (!error || typeof error !== "object") {
+    return false;
+  }
+  const err = error as {
+    name?: string;
+    Code?: string;
+    $metadata?: { httpStatusCode?: number };
+  };
+  return (
+    err.name === "NoSuchKey" ||
+    err.name === "NotFound" ||
+    err.Code === "NoSuchKey" ||
+    err.Code === "NotFound" ||
+    err.$metadata?.httpStatusCode === 404
+  );
+}
+
+/**
  * Checks whether the configured S3 bucket is reachable; skips gracefully when unconfigured.
  */
 export async function checkStorageHealth(
@@ -182,16 +205,28 @@ export async function checkStorageHealth(
   const config = getRequiredStorageConfig();
   const client = getS3Client(config, overrideClient);
 
-  try {
-    await client.send(
-      new HeadBucketCommand({
-        Bucket: config.bucket,
-      }),
-    );
-    return { configured: true, ok: true };
-  } catch {
-    return { configured: true, ok: false };
-  }
+  return withSpan(
+    "storage.s3.health",
+    { bucket: config.bucket },
+    async (span) => {
+      try {
+        await client.send(
+          new HeadBucketCommand({
+            Bucket: config.bucket,
+          }),
+        );
+        span.setAttribute("storage.ok", true);
+        return { configured: true, ok: true };
+      } catch (error) {
+        span.setAttribute("storage.ok", false);
+        logger.warn(
+          { err: error, bucket: config.bucket },
+          "S3 storage health check failed",
+        );
+        return { configured: true, ok: false };
+      }
+    },
+  );
 }
 
 /**
@@ -204,16 +239,34 @@ export async function uploadStorageObject(
   const config = getRequiredStorageConfig();
   const client = getS3Client(config, overrideClient);
 
-  await client.send(
-    new PutObjectCommand({
-      Bucket: config.bucket,
-      Key: input.key,
-      Body: input.body,
-      ContentType: input.contentType,
-    }),
+  return withSpan(
+    "storage.s3.upload",
+    { bucket: config.bucket, key: input.key },
+    async () => {
+      try {
+        await client.send(
+          new PutObjectCommand({
+            Bucket: config.bucket,
+            Key: input.key,
+            Body: input.body,
+            ContentType: input.contentType,
+          }),
+        );
+        return input.key;
+      } catch (error) {
+        logger.error(
+          {
+            err: error,
+            bucket: config.bucket,
+            key: input.key,
+            contentType: input.contentType,
+          },
+          "Failed to upload S3 storage object",
+        );
+        throw error;
+      }
+    },
   );
-
-  return input.key;
 }
 
 /**
@@ -226,22 +279,43 @@ export async function readStorageObjectWithMeta(
   const config = getRequiredStorageConfig();
   const client = getS3Client(config, overrideClient);
 
-  const response = await client.send(
-    new GetObjectCommand({
-      Bucket: config.bucket,
-      Key: key,
-    }),
+  return withSpan(
+    "storage.s3.read",
+    { bucket: config.bucket, key },
+    async () => {
+      try {
+        const response = await client.send(
+          new GetObjectCommand({
+            Bucket: config.bucket,
+            Key: key,
+          }),
+        );
+
+        if (!response.Body) {
+          throw new Error(`Storage object body missing for key: ${key}`);
+        }
+
+        const bytes = await response.Body.transformToByteArray();
+        return {
+          bytes,
+          contentType: response.ContentType,
+        };
+      } catch (error) {
+        if (isS3NotFoundError(error)) {
+          logger.debug(
+            { err: error, bucket: config.bucket, key },
+            "S3 storage object not found",
+          );
+        } else {
+          logger.error(
+            { err: error, bucket: config.bucket, key },
+            "Failed to read S3 storage object",
+          );
+        }
+        throw error;
+      }
+    },
   );
-
-  if (!response.Body) {
-    throw new Error(`Storage object body missing for key: ${key}`);
-  }
-
-  const bytes = await response.Body.transformToByteArray();
-  return {
-    bytes,
-    contentType: response.ContentType,
-  };
 }
 
 /**
@@ -265,11 +339,25 @@ export async function deleteStorageObject(
   const config = getRequiredStorageConfig();
   const client = getS3Client(config, overrideClient);
 
-  await client.send(
-    new DeleteObjectCommand({
-      Bucket: config.bucket,
-      Key: key,
-    }),
+  return withSpan(
+    "storage.s3.delete",
+    { bucket: config.bucket, key },
+    async () => {
+      try {
+        await client.send(
+          new DeleteObjectCommand({
+            Bucket: config.bucket,
+            Key: key,
+          }),
+        );
+      } catch (error) {
+        logger.error(
+          { err: error, bucket: config.bucket, key },
+          "Failed to delete S3 storage object",
+        );
+        throw error;
+      }
+    },
   );
 }
 

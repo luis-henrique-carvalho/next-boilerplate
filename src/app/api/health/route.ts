@@ -1,6 +1,8 @@
-import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
+import { NextResponse } from "next/server";
 import { db } from "@/db";
+import { withObservability } from "@/lib/observability/api-route.server";
+import { logger } from "@/lib/observability/logger.server";
 import { checkStorageHealth } from "@/lib/storage/s3-storage.server";
 
 export const dynamic = "force-dynamic";
@@ -15,24 +17,38 @@ export interface HealthResponseBody {
   };
 }
 
-/**
- * Lightweight readiness endpoint verifying live PostgreSQL connectivity
- * and optional S3-compatible object storage health when configured.
- * GET /api/health
- */
-export async function GET() {
+function sanitizeDatabaseErrorMessage(error: unknown): string {
+  const raw = error instanceof Error ? error.message : String(error);
+  return raw.replace(/postgres(?:ql)?:\/\/\S+/gi, "[REDACTED]");
+}
+
+async function handleGet(_request?: Request) {
   let databaseOk = false;
   try {
     await db.execute(sql`SELECT 1`);
     databaseOk = true;
-  } catch {
+  } catch (error) {
     databaseOk = false;
+    logger.error(
+      {
+        check: "database",
+        errorName: error instanceof Error ? error.name : "UnknownError",
+        errorMessage: sanitizeDatabaseErrorMessage(error),
+      },
+      "Health check failed: database unreachable",
+    );
   }
 
   const storageHealth = await checkStorageHealth();
   const storageOk = !storageHealth.configured || storageHealth.ok;
-  const allHealthy = databaseOk && storageOk;
+  if (storageHealth.configured && !storageHealth.ok) {
+    logger.warn(
+      { check: "storage", configured: true },
+      "Health check degraded: storage unreachable",
+    );
+  }
 
+  const allHealthy = databaseOk && storageOk;
   const checks: HealthResponseBody["checks"] = {
     database: databaseOk ? "ok" : "error",
   };
@@ -48,3 +64,13 @@ export async function GET() {
     { status: allHealthy ? 200 : 503 },
   );
 }
+
+/**
+ * Lightweight readiness endpoint verifying live PostgreSQL connectivity
+ * and optional S3-compatible object storage health when configured.
+ * GET /api/health
+ */
+export const GET = withObservability(handleGet, {
+  route: "/api/health",
+  source: "health",
+});

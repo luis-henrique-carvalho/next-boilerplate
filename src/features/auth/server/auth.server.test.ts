@@ -17,6 +17,7 @@ import { loadMessages } from "@/i18n/messages";
 import { createAuth } from "@/lib/auth";
 import { inngest } from "@/lib/inngest/client";
 import { USER_WELCOME_EVENT } from "@/lib/inngest/events";
+import { logger } from "@/lib/observability/logger.server";
 import { resend } from "@/lib/resend";
 import { createTestDb } from "@/test-utils/postgres-db";
 import {
@@ -104,7 +105,7 @@ describe("auth-emails.server", () => {
   describe("email delivery and non-production fallback", () => {
     it("logs structured payload cleanly without throwing when RESEND_API_KEY is placeholder", async () => {
       vi.stubEnv("RESEND_API_KEY", "re_your_api_key_here");
-      const infoSpy = vi.spyOn(console, "info").mockImplementation(() => {});
+      const infoSpy = vi.spyOn(logger, "info");
       const sendSpy = vi.spyOn(resend.emails, "send");
 
       await sendVerificationEmailMessage({
@@ -117,19 +118,21 @@ describe("auth-emails.server", () => {
 
       expect(sendSpy).not.toHaveBeenCalled();
       expect(infoSpy).toHaveBeenCalledWith(
-        "[auth-email]",
         expect.objectContaining({
+          source: "auth-email",
+          type: "verification",
           to: "ada@example.com",
           locale: "pt-BR",
-          url: "http://localhost:3000/api/auth/verify-email?token=abc",
+          previewUrl: "http://localhost:3000/api/auth/verify-email?token=abc",
         }),
+        expect.any(String),
       );
     });
 
     it("throws when RESEND_API_KEY is missing in non-localhost production and redacts localhost production token logs", async () => {
       vi.stubEnv("NODE_ENV", "production");
       vi.stubEnv("RESEND_API_KEY", "re_your_api_key_here");
-      const infoSpy = vi.spyOn(console, "info").mockImplementation(() => {});
+      const infoSpy = vi.spyOn(logger, "info");
 
       await expect(
         sendVerificationEmailMessage({
@@ -143,14 +146,36 @@ describe("auth-emails.server", () => {
         url: "http://localhost:3015/api/auth/verify-email?token=secret",
       });
 
-      const loggedPayload = infoSpy.mock.calls[0]?.[1] as
+      const loggedPayload = infoSpy.mock.calls[0]?.[0] as
         Record<string, unknown> | undefined;
       expect(loggedPayload).toMatchObject({
+        source: "auth-email",
         type: "verification",
-        to: "ada@example.com",
+        to: "ad***@example.com",
         locale: "en",
       });
       expect(loggedPayload).not.toHaveProperty("url");
+      expect(loggedPayload).not.toHaveProperty("previewUrl");
+      expect(JSON.stringify(loggedPayload)).not.toContain("secret");
+    });
+
+    it("suppresses previewUrl in staging and for non-localhost URLs in test", async () => {
+      vi.stubEnv("RESEND_API_KEY", "re_your_api_key_here");
+      const infoSpy = vi.spyOn(logger, "info");
+
+      vi.stubEnv("NODE_ENV", "staging");
+      await sendVerificationEmailMessage({
+        user: { name: "Ada", email: "ada@example.com" },
+        url: "http://localhost:3000/api/auth/verify-email?token=staging-secret",
+      });
+      expect(infoSpy.mock.calls[0]?.[0]).not.toHaveProperty("previewUrl");
+
+      vi.stubEnv("NODE_ENV", "test");
+      await sendVerificationEmailMessage({
+        user: { name: "Ada", email: "ada@example.com" },
+        url: "https://staging.notebookai.example/api/auth/verify-email?token=remote-secret",
+      });
+      expect(infoSpy.mock.calls[1]?.[0]).not.toHaveProperty("previewUrl");
     });
 
     it("sends localized email via Resend when live key is configured and throws on Resend error", async () => {
@@ -503,16 +528,16 @@ describe("Better Auth PostgreSQL integration", () => {
     vi.stubEnv("BETTER_AUTH_URL", "http://localhost:3000");
 
     let verificationUrl = "";
-    vi.spyOn(console, "info").mockImplementation((_tag, payload) => {
+    vi.spyOn(logger, "info").mockImplementation(((payload: unknown) => {
       if (
         typeof payload === "object" &&
         payload !== null &&
-        "url" in payload &&
-        typeof payload.url === "string"
+        "previewUrl" in payload &&
+        typeof payload.previewUrl === "string"
       ) {
-        verificationUrl = payload.url;
+        verificationUrl = payload.previewUrl;
       }
-    });
+    }) as typeof logger.info);
 
     const auth = createAuth(ctx.db);
     const email = `delete-${randomUUID()}@example.com`;
@@ -611,17 +636,17 @@ describe("Better Auth PostgreSQL integration", () => {
     vi.stubEnv("BETTER_AUTH_URL", "http://localhost:3000");
 
     let verificationUrl = "";
-    vi.spyOn(console, "info").mockImplementation((_tag, payload) => {
+    vi.spyOn(logger, "info").mockImplementation(((payload: unknown) => {
       if (
         typeof payload === "object" &&
         payload !== null &&
-        "url" in payload &&
-        typeof payload.url === "string"
+        "previewUrl" in payload &&
+        typeof payload.previewUrl === "string"
       ) {
-        verificationUrl = payload.url;
+        verificationUrl = payload.previewUrl;
       }
-    });
-    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    }) as typeof logger.info);
+    const warnSpy = vi.spyOn(logger, "warn");
     const inngestSendSpy = vi
       .spyOn(inngest, "send")
       .mockResolvedValueOnce({ ids: ["evt_1"] } as never)
@@ -689,8 +714,13 @@ describe("Better Auth PostgreSQL integration", () => {
     expect(oauthUser.email).toBe(oauthEmail);
     expect(inngestSendSpy).toHaveBeenCalledTimes(2);
     expect(warnSpy).toHaveBeenCalledWith(
-      "[auth] Failed to enqueue welcome email job",
-      expect.any(Error),
+      expect.objectContaining({
+        err: expect.any(Error),
+        source: "auth",
+        userId: oauthUser.id,
+        event: USER_WELCOME_EVENT,
+      }),
+      "Failed to enqueue welcome email job",
     );
   });
 });

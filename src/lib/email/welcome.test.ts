@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
+import { logger } from "@/lib/observability/logger.server";
 import { resend } from "@/lib/resend";
 import {
   getEmailSender,
@@ -85,9 +86,9 @@ describe("transactional email helpers & welcome template", () => {
     ).toThrow(/Invalid transactional email CTA URL/);
   });
 
-  it("logs safely to console when RESEND_API_KEY is placeholder in non-production", async () => {
+  it("logs safely via structured logger when RESEND_API_KEY is placeholder in non-production", async () => {
     vi.stubEnv("RESEND_API_KEY", "re_your_api_key_here");
-    const infoSpy = vi.spyOn(console, "info").mockImplementation(() => {});
+    const infoSpy = vi.spyOn(logger, "info");
     const sendSpy = vi.spyOn(resend.emails, "send");
 
     const result = await sendWelcomeEmail({
@@ -99,12 +100,56 @@ describe("transactional email helpers & welcome template", () => {
     expect(result).toEqual({ delivered: false, mode: "console" });
     expect(sendSpy).not.toHaveBeenCalled();
     expect(infoSpy).toHaveBeenCalledWith(
-      "[transactional-email]",
       expect.objectContaining({
+        source: "transactional-email",
         tag: "welcome",
         to: "ada@example.com",
         locale: "pt-BR",
       }),
+      expect.any(String),
+    );
+  });
+
+  it("throws when RESEND_API_KEY is missing in production and masks email logs on live send", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("RESEND_API_KEY", "re_your_api_key_here");
+
+    await expect(
+      sendWelcomeEmail({
+        to: "ada@example.com",
+        name: "Ada Lovelace",
+        locale: "en",
+      }),
+    ).rejects.toThrow(/RESEND_API_KEY/);
+
+    vi.stubEnv("RESEND_API_KEY", "re_live_test_key");
+    const infoSpy = vi.spyOn(logger, "info");
+    vi.spyOn(resend.emails, "send").mockResolvedValueOnce({
+      data: { id: "email_prod_1" },
+      error: null,
+      headers: null,
+    });
+
+    const result = await sendWelcomeEmail({
+      to: "ada@example.com",
+      name: "Ada Lovelace",
+      locale: "en",
+    });
+
+    expect(result).toEqual({
+      delivered: true,
+      mode: "resend",
+      id: "email_prod_1",
+    });
+    expect(infoSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        source: "transactional-email",
+        tag: "welcome",
+        to: "ad***@example.com",
+        locale: "en",
+        emailId: "email_prod_1",
+      }),
+      expect.any(String),
     );
   });
 

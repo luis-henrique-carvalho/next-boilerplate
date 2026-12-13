@@ -12,6 +12,7 @@ import { runBeforeUserDeleteCleanup } from "@/features/auth/server/user-delete-c
 import "@/features/billing/server/billing.server";
 import { inngest } from "@/lib/inngest/client";
 import { USER_WELCOME_EVENT } from "@/lib/inngest/events";
+import { logger } from "@/lib/observability/logger.server";
 
 export type AuthDatabase = typeof db;
 
@@ -46,7 +47,15 @@ async function enqueueWelcomeEmailBestEffort(
       },
     });
   } catch (error) {
-    console.warn("[auth] Failed to enqueue welcome email job", error);
+    logger.warn(
+      {
+        err: error,
+        source: "auth",
+        userId: targetUser.id,
+        event: USER_WELCOME_EVENT,
+      },
+      "Failed to enqueue welcome email job",
+    );
   }
 }
 

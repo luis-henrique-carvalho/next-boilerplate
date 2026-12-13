@@ -22,7 +22,9 @@ vi.mock("next-intl/middleware", () => ({
         );
       }
 
-      const response = NextResponse.next();
+      const response = NextResponse.next({
+        request: { headers: request.headers },
+      });
       response.cookies.set("NEXT_LOCALE", maybeLocale);
       return response;
     },
@@ -201,5 +203,38 @@ describe("proxy", () => {
       expect(response.headers.get("location")).toBeNull();
       expect(response.status).toBe(200);
     }
+  });
+
+  it("generates x-request-id when absent and forwards it on request and response", () => {
+    const response = proxy(buildRequest("/en/sign-in"));
+    const requestId = response.headers.get("x-request-id");
+
+    expect(requestId).toBeTruthy();
+    expect(response.headers.get("x-middleware-request-x-request-id")).toBe(
+      requestId,
+    );
+  });
+
+  it("preserves incoming x-request-id across pass-through, locale redirect, and auth redirect", () => {
+    const passThrough = proxy(
+      buildRequest("/en/sign-in", { "x-request-id": "req-pass-1" }),
+    );
+    expect(passThrough.headers.get("x-request-id")).toBe("req-pass-1");
+    expect(passThrough.headers.get("x-middleware-request-x-request-id")).toBe(
+      "req-pass-1",
+    );
+
+    const localeRedirect = proxy(
+      buildRequest("/dashboard", { "x-request-id": "req-locale-2" }),
+    );
+    expect(localeRedirect.status).toBe(307);
+    expect(localeRedirect.headers.get("x-request-id")).toBe("req-locale-2");
+
+    const authRedirect = proxy(
+      buildRequest("/pt-BR/dashboard", { "x-request-id": "req-auth-3" }),
+    );
+    expect(authRedirect.status).toBe(307);
+    expect(authRedirect.headers.get("x-request-id")).toBe("req-auth-3");
+    expect(authRedirect.cookies.get("NEXT_LOCALE")?.value).toBe("pt-BR");
   });
 });

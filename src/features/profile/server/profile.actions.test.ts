@@ -50,6 +50,11 @@ vi.mock("@/db", async () => {
 });
 
 import {
+  getCorrelationContext,
+  type CorrelationContext,
+} from "@/lib/observability/context.server";
+import { logger } from "@/lib/observability/logger.server";
+import {
   createPresignedUploadAction,
   uploadAvatarAction,
 } from "./profile.actions";
@@ -148,6 +153,11 @@ describe("profile.actions", () => {
     mockGetCurrentSession.mockResolvedValueOnce({
       user: { id: "usr_1", name: "Ada", email: "ada@example.com", image: null },
     });
+    let observedContext: CorrelationContext | undefined;
+    mockCreatePresignedUploadUrl.mockImplementationOnce(async () => {
+      observedContext = getCorrelationContext();
+      return "https://signed.example.com/upload";
+    });
 
     const result = await createPresignedUploadAction({
       folder: "exports",
@@ -155,10 +165,103 @@ describe("profile.actions", () => {
       contentType: "application/pdf",
     });
 
+    expect(observedContext?.requestId).toBeTruthy();
+    expect(observedContext).toMatchObject({
+      userId: "usr_1",
+      source: "profile-action",
+    });
     expect(result).toEqual({
       ok: true,
       key: "users/usr_1/exports/notes.pdf",
       uploadUrl: "https://signed.example.com/upload",
     });
+  });
+
+  it("logs warning when best-effort previous avatar deletion fails and still returns ok", async () => {
+    const warnSpy = vi.spyOn(logger, "warn");
+    mockGetCurrentSession.mockResolvedValueOnce({
+      user: {
+        id: "usr_1",
+        name: "Ada",
+        email: "ada@example.com",
+        image: "/api/storage/avatar/usr_1/old-avatar.png",
+      },
+    });
+    const deleteError = new Error("S3 delete failed");
+    mockDeleteStorageObject.mockRejectedValueOnce(deleteError);
+
+    const formData = new FormData();
+    formData.set(
+      "file",
+      new File([VALID_PNG_BYTES], "avatar.png", { type: "image/png" }),
+    );
+
+    const result = await uploadAvatarAction(formData);
+    expect(result.ok).toBe(true);
+    expect(warnSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: deleteError,
+        userId: "usr_1",
+        previousKey: "users/usr_1/avatar/old-avatar.png",
+      }),
+      expect.any(String),
+    );
+    warnSpy.mockRestore();
+  });
+
+  it("logs unexpected non-ImageValidationError failures in uploadAvatarAction and createPresignedUploadAction", async () => {
+    const errorSpy = vi.spyOn(logger, "error");
+    mockGetCurrentSession.mockResolvedValueOnce({
+      user: { id: "usr_1", name: "Ada", email: "ada@example.com", image: null },
+    });
+    const uploadBoom = new Error("S3 upload unreachable");
+    mockUploadStorageObject.mockRejectedValueOnce(uploadBoom);
+
+    const formData = new FormData();
+    formData.set(
+      "file",
+      new File([VALID_PNG_BYTES], "avatar.png", { type: "image/png" }),
+    );
+
+    await expect(uploadAvatarAction(formData)).resolves.toEqual({
+      ok: false,
+      errorCode: "GENERIC",
+    });
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: uploadBoom,
+        userId: "usr_1",
+        tags: expect.objectContaining({ action: "uploadAvatarAction" }),
+      }),
+      "Server error captured",
+    );
+
+    mockGetCurrentSession.mockResolvedValueOnce({
+      user: { id: "usr_1", name: "Ada", email: "ada@example.com", image: null },
+    });
+    const presignBoom = new Error("Presign error");
+    mockCreatePresignedUploadUrl.mockRejectedValueOnce(presignBoom);
+
+    await expect(
+      createPresignedUploadAction({
+        folder: "exports",
+        fileName: "notes.pdf",
+        contentType: "application/pdf",
+      }),
+    ).resolves.toEqual({
+      ok: false,
+      errorCode: "GENERIC",
+    });
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: presignBoom,
+        userId: "usr_1",
+        tags: expect.objectContaining({
+          action: "createPresignedUploadAction",
+        }),
+      }),
+      "Server error captured",
+    );
+    errorSpy.mockRestore();
   });
 });

@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { AppLocale } from "@/i18n/routing";
+import { logger, maskEmail } from "@/lib/observability/logger.server";
 import { resend } from "@/lib/resend";
 
 const DEFAULT_FROM_EMAIL = "NotebookAi <onboarding@resend.dev>";
@@ -112,22 +113,28 @@ export function renderEmailLayout(params: {
 }
 
 /**
- * Sends a transactional email via Resend or logs safely to console in non-production when unconfigured.
+ * Sends a transactional email via Resend or logs safely via structured logger in non-production when unconfigured.
  */
 export async function sendTransactionalEmail(
   payload: TransactionalEmailPayload,
 ): Promise<TransactionalEmailResult> {
+  const maskedTo = maskEmail(payload.to);
+
   if (!isLiveEmailEnabled()) {
     if (process.env.NODE_ENV === "production") {
       throw new Error("RESEND_API_KEY must be configured in production");
     }
 
-    console.info("[transactional-email]", {
-      tag: payload.tag,
-      to: payload.to,
-      locale: payload.locale,
-      subject: payload.subject,
-    });
+    logger.info(
+      {
+        source: "transactional-email",
+        tag: payload.tag,
+        to: maskedTo,
+        locale: payload.locale,
+        subject: payload.subject,
+      },
+      "Transactional email preview (Resend not configured)",
+    );
     return { delivered: false, mode: "console" };
   }
 
@@ -140,8 +147,30 @@ export async function sendTransactionalEmail(
   });
 
   if (error) {
+    logger.error(
+      {
+        source: "transactional-email",
+        tag: payload.tag,
+        to: maskedTo,
+        locale: payload.locale,
+        errorName: error.name,
+        errorMessage: error.message,
+      },
+      "Failed to send transactional email via Resend",
+    );
     throw new Error(`Failed to send ${payload.tag} email: ${error.message}`);
   }
+
+  logger.info(
+    {
+      source: "transactional-email",
+      tag: payload.tag,
+      to: maskedTo,
+      locale: payload.locale,
+      emailId: data?.id ?? null,
+    },
+    "Sent transactional email via Resend",
+  );
 
   return {
     delivered: true,

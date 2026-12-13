@@ -1,4 +1,6 @@
 import "server-only";
+import { logger } from "@/lib/observability/logger.server";
+import { withSpan } from "@/lib/observability/tracer.server";
 
 export interface BeforeUserDeleteUser {
   id: string;
@@ -42,16 +44,38 @@ export async function runBeforeUserDeleteCleanup(
   user: BeforeUserDeleteUser,
   request?: Request,
 ): Promise<void> {
-  for (const [name, hook] of registeredCleanupHooks) {
-    try {
-      await hook(user, request);
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Unknown cleanup error";
-      throw new Error(
-        `Pre-delete cleanup "${name}" failed for user ${user.id}: ${message}`,
-        { cause: error },
-      );
-    }
-  }
+  await withSpan(
+    "auth.before_user_delete",
+    {
+      userId: user.id,
+      "auth.cleanup_hook_count": registeredCleanupHooks.size,
+    },
+    async (span) => {
+      for (const [name, hook] of registeredCleanupHooks) {
+        logger.info(
+          { source: "auth", userId: user.id, hook: name },
+          "Running pre-delete cleanup hook",
+        );
+        try {
+          await hook(user, request);
+          logger.info(
+            { source: "auth", userId: user.id, hook: name },
+            "Completed pre-delete cleanup hook",
+          );
+        } catch (error) {
+          const message =
+            error instanceof Error ? error.message : "Unknown cleanup error";
+          span.setAttribute("auth.failed_hook", name);
+          logger.error(
+            { err: error, source: "auth", userId: user.id, hook: name },
+            "Pre-delete cleanup hook failed",
+          );
+          throw new Error(
+            `Pre-delete cleanup "${name}" failed for user ${user.id}: ${message}`,
+            { cause: error },
+          );
+        }
+      }
+    },
+  );
 }

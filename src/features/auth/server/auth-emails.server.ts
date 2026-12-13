@@ -8,6 +8,7 @@ import {
   isLiveEmailEnabled,
   renderEmailLayout,
 } from "@/lib/email/transport.server";
+import { logger, maskEmail } from "@/lib/observability/logger.server";
 import { resend } from "@/lib/resend";
 
 type AuthEmailKind = "verification" | "passwordReset";
@@ -187,24 +188,36 @@ async function deliverAuthEmail(
     url,
   );
 
+  const maskedTo = maskEmail(user.email);
+
   if (!isLiveEmailEnabled()) {
     const isProduction = process.env.NODE_ENV === "production";
     if (isProduction && !isLocalhostUrl(url)) {
       throw new Error("RESEND_API_KEY must be configured in production");
     }
 
-    console.info("[auth-email]", {
-      type: kind,
-      to: user.email,
-      locale,
-      subject,
-      ...(isProduction ? {} : { url }),
-    });
+    const allowPreviewUrl =
+      process.env.NODE_ENV === "development" ||
+      (process.env.NODE_ENV === "test" && isLocalhostUrl(url));
+
+    logger.info(
+      {
+        source: "auth-email",
+        type: kind,
+        to: maskedTo,
+        locale,
+        subject,
+        ...(allowPreviewUrl ? { previewUrl: url } : {}),
+      },
+      allowPreviewUrl
+        ? "Auth email preview (Resend not configured)"
+        : "Auth email fallback logged (previewUrl suppressed)",
+    );
     return;
   }
 
   const from = getEmailSender();
-  const { error } = await resend.emails.send({
+  const { data, error } = await resend.emails.send({
     from,
     to: user.email,
     subject,
@@ -213,8 +226,30 @@ async function deliverAuthEmail(
   });
 
   if (error) {
+    logger.error(
+      {
+        source: "auth-email",
+        type: kind,
+        to: maskedTo,
+        locale,
+        errorName: error.name,
+        errorMessage: error.message,
+      },
+      "Failed to send auth email via Resend",
+    );
     throw new Error(`Failed to send ${kind} email: ${error.message}`);
   }
+
+  logger.info(
+    {
+      source: "auth-email",
+      type: kind,
+      to: maskedTo,
+      locale,
+      emailId: data?.id ?? null,
+    },
+    "Sent auth email via Resend",
+  );
 }
 
 /**

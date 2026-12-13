@@ -1,3 +1,4 @@
+import { trace, type Span, type Tracer } from "@opentelemetry/api";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import type Stripe from "stripe";
@@ -14,6 +15,7 @@ import {
 vi.mock("server-only", () => ({}));
 
 import { stripeWebhookEvent, subscription, user } from "@/db/schema";
+import { logger } from "@/lib/observability/logger.server";
 import { createTestDb } from "@/test-utils/postgres-db";
 import {
   BillingError,
@@ -258,12 +260,62 @@ describe("billing.server (postgres-test)", () => {
     });
     expect(firstSync).toEqual({ processed: true });
 
-    // Idempotent replay of the exact same eventId
+    // Idempotent replay of the exact same eventId emits span attributes + duplicate log
+    const fakeSpan = {
+      setAttribute: vi.fn(),
+      setAttributes: vi.fn(),
+      addEvent: vi.fn(),
+      setStatus: vi.fn(),
+      updateName: vi.fn(),
+      end: vi.fn(),
+      isRecording: vi.fn(() => true),
+      recordException: vi.fn(),
+    } as unknown as Span & {
+      setAttribute: ReturnType<typeof vi.fn>;
+      end: ReturnType<typeof vi.fn>;
+    };
+    const startActiveSpan = vi.fn(
+      async (
+        _name: string,
+        _options: unknown,
+        cb: (span: Span) => Promise<unknown>,
+      ) => cb(fakeSpan),
+    );
+    const tracerSpy = vi
+      .spyOn(trace, "getTracer")
+      .mockReturnValue({ startActiveSpan } as unknown as Tracer);
+    const infoSpy = vi.spyOn(logger, "info");
+
     const replaySync = await syncStripeWebhookEvent(trialingEvent, {
       db: ctx.db,
       stripe: mockStripe,
     });
     expect(replaySync).toEqual({ processed: false, duplicate: true });
+    expect(startActiveSpan).toHaveBeenCalledWith(
+      "billing.stripe_webhook",
+      {
+        attributes: {
+          stripeEventId: evt1,
+          stripeEventType: "customer.subscription.created",
+        },
+      },
+      expect.any(Function),
+    );
+    expect(fakeSpan.setAttribute).toHaveBeenCalledWith("duplicate", true);
+    expect(fakeSpan.setAttribute).toHaveBeenCalledWith(
+      "billing.outcome",
+      "duplicate",
+    );
+    expect(infoSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        stripeEventId: evt1,
+        stripeEventType: "customer.subscription.created",
+        duplicate: true,
+      }),
+      expect.any(String),
+    );
+    tracerSpy.mockRestore();
+    infoSpy.mockRestore();
 
     let entitlement = await getEntitlementForUser(seeded.id, { db: ctx.db });
     expect(entitlement.isPro).toBe(true);
@@ -450,13 +502,14 @@ describe("billing.server (postgres-test)", () => {
     expect(mockStripe.checkout.sessions.create).not.toHaveBeenCalled();
   });
 
-  it("wraps Stripe SDK errors in BillingError for checkout and portal creation", async () => {
+  it("wraps Stripe SDK errors in BillingError and emits structured logger.error without secrets", async () => {
     const seeded = await seedUser();
     const mockStripe = createMockStripe();
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    const errorSpy = vi.spyOn(logger, "error");
 
+    const checkoutBoom = new Error("Stripe network timeout");
     vi.mocked(mockStripe.checkout.sessions.create).mockRejectedValueOnce(
-      new Error("Stripe network timeout"),
+      checkoutBoom,
     );
 
     await expect(
@@ -474,8 +527,19 @@ describe("billing.server (postgres-test)", () => {
       code: "STRIPE_CHECKOUT_FAILED",
     });
 
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: checkoutBoom,
+        userId: seeded.id,
+        interval: "month",
+        stripeCustomerId: expect.stringMatching(/^cus_/),
+      }),
+      "Failed to create Stripe Checkout session",
+    );
+
+    const portalBoom = new Error("Stripe portal error");
     vi.mocked(mockStripe.billingPortal.sessions.create).mockRejectedValueOnce(
-      new Error("Stripe portal error"),
+      portalBoom,
     );
 
     await expect(
@@ -486,6 +550,43 @@ describe("billing.server (postgres-test)", () => {
     ).rejects.toMatchObject({
       code: "STRIPE_PORTAL_FAILED",
     });
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: portalBoom,
+        userId: seeded.id,
+        stripeCustomerId: expect.stringMatching(/^cus_/),
+      }),
+      "Failed to create Stripe Billing Portal session",
+    );
+
+    const noCustomerSeeded = await seedUser();
+    const customerBoom = new Error("Stripe customer create failed");
+    vi.mocked(mockStripe.customers.create).mockRejectedValueOnce(customerBoom);
+
+    await expect(
+      createCheckoutSessionForUser(
+        {
+          userId: noCustomerSeeded.id,
+          email: noCustomerSeeded.email,
+          name: noCustomerSeeded.name,
+          locale: "en",
+          interval: "year",
+        },
+        { db: ctx.db, stripe: mockStripe },
+      ),
+    ).rejects.toMatchObject({
+      code: "STRIPE_CHECKOUT_FAILED",
+    });
+
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: customerBoom,
+        userId: noCustomerSeeded.id,
+        interval: "year",
+      }),
+      "Failed to create Stripe customer",
+    );
   });
 
   it("keeps trialing status on $0 invoice.paid and transitions to active on amount_paid > 0", async () => {

@@ -29,6 +29,11 @@ vi.mock("@/features/billing/server/billing.server", async () => {
 });
 
 import {
+  getCorrelationContext,
+  type CorrelationContext,
+} from "@/lib/observability/context.server";
+import { logger } from "@/lib/observability/logger.server";
+import {
   createCheckoutAction,
   openBillingPortalAction,
 } from "./billing.actions";
@@ -69,14 +74,23 @@ describe("billing.actions", () => {
       user: { id: "usr_1", email: "ada@example.com", name: "Ada" },
     });
     mockGetLocale.mockResolvedValueOnce("pt-BR");
-    mockCreateCheckoutSessionForUser.mockResolvedValueOnce({
-      url: "https://checkout.stripe.com/c/pay/cs_test_123",
-      sessionId: "cs_test_123",
+    let observedContext: CorrelationContext | undefined;
+    mockCreateCheckoutSessionForUser.mockImplementationOnce(async () => {
+      observedContext = getCorrelationContext();
+      return {
+        url: "https://checkout.stripe.com/c/pay/cs_test_123",
+        sessionId: "cs_test_123",
+      };
     });
 
     await expect(createCheckoutAction({ interval: "year" })).resolves.toEqual({
       ok: true,
       url: "https://checkout.stripe.com/c/pay/cs_test_123",
+    });
+    expect(observedContext?.requestId).toBeTruthy();
+    expect(observedContext).toMatchObject({
+      userId: "usr_1",
+      source: "billing-action",
     });
     expect(mockCreateCheckoutSessionForUser).toHaveBeenCalledWith({
       userId: "usr_1",
@@ -87,7 +101,8 @@ describe("billing.actions", () => {
     });
   });
 
-  it("maps BillingError codes cleanly in createCheckoutAction", async () => {
+  it("maps BillingError codes cleanly in createCheckoutAction without error logging", async () => {
+    const errorSpy = vi.spyOn(logger, "error");
     mockGetCurrentSession.mockResolvedValueOnce({
       user: { id: "usr_1", email: "ada@example.com", name: "Ada" },
     });
@@ -99,6 +114,34 @@ describe("billing.actions", () => {
       ok: false,
       errorCode: "PRICE_NOT_CONFIGURED",
     });
+    expect(errorSpy).not.toHaveBeenCalled();
+    errorSpy.mockRestore();
+  });
+
+  it("logs unexpected non-BillingError failures in createCheckoutAction and returns GENERIC", async () => {
+    const errorSpy = vi.spyOn(logger, "error");
+    mockGetCurrentSession.mockResolvedValueOnce({
+      user: { id: "usr_1", email: "ada@example.com", name: "Ada" },
+    });
+    const unexpected = new Error("Unexpected DB outage");
+    mockCreateCheckoutSessionForUser.mockRejectedValueOnce(unexpected);
+
+    await expect(createCheckoutAction({ interval: "year" })).resolves.toEqual({
+      ok: false,
+      errorCode: "GENERIC",
+    });
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: unexpected,
+        userId: "usr_1",
+        tags: expect.objectContaining({
+          action: "createCheckoutAction",
+          interval: "year",
+        }),
+      }),
+      "Server error captured",
+    );
+    errorSpy.mockRestore();
   });
 
   it("maps ALREADY_SUBSCRIBED error code in createCheckoutAction", async () => {
@@ -156,5 +199,30 @@ describe("billing.actions", () => {
       userId: "usr_1",
       locale: "en",
     });
+  });
+
+  it("logs unexpected non-BillingError failures in openBillingPortalAction and returns GENERIC", async () => {
+    const errorSpy = vi.spyOn(logger, "error");
+    mockGetCurrentSession.mockResolvedValueOnce({
+      user: { id: "usr_1", email: "ada@example.com", name: "Ada" },
+    });
+    const unexpected = new Error("Portal crash");
+    mockCreatePortalSessionForUser.mockRejectedValueOnce(unexpected);
+
+    await expect(openBillingPortalAction()).resolves.toEqual({
+      ok: false,
+      errorCode: "GENERIC",
+    });
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: unexpected,
+        userId: "usr_1",
+        tags: expect.objectContaining({
+          action: "openBillingPortalAction",
+        }),
+      }),
+      "Server error captured",
+    );
+    errorSpy.mockRestore();
   });
 });

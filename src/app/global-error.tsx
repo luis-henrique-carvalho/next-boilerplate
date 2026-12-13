@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Typography } from "@/components/ui/typography";
+import { reportClientError } from "@/lib/observability/client-reporter";
 
 /**
  * Root-level fallback error boundary rendered when the root layout itself fails.
@@ -26,7 +27,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error(error);
+    reportClientError(error, { scope: "global", digest: error.digest });
   }, [error]);
 
   return (

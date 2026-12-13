@@ -1,8 +1,11 @@
+import type { Span } from "@opentelemetry/api";
 import { NonRetriableError, type GetStepTools } from "inngest";
 import {
   AI_INFER_EVENT,
   aiInferenceEventDataSchema,
+  type AiInferenceRequest,
   type AiInferenceResult,
+  type AiProvider,
 } from "@/lib/ai/ai.schemas";
 import {
   AiConfigurationError,
@@ -18,25 +21,116 @@ import {
   resolveAiProviderApiKey,
 } from "@/lib/ai/ai-models.server";
 import { sendWelcomeEmail } from "@/lib/email/welcome.server";
+import {
+  getCorrelationContext,
+  runWithCorrelationContext,
+} from "@/lib/observability/context.server";
+import { logger, maskEmail } from "@/lib/observability/logger.server";
+import { withSpan } from "@/lib/observability/tracer.server";
 import { inngest } from "./client";
 import {
   TASK_PROCESS_EVENT,
   USER_WELCOME_EVENT,
+  extractCorrelationFromEventData,
   taskProcessEventDataSchema,
   userWelcomeEventDataSchema,
 } from "./events";
 
 type InngestStepTools = GetStepTools<typeof inngest>;
 
-export async function executeAiInference({
-  event,
-  step,
-}: {
-  event: { data: unknown };
-  step: InngestStepTools;
-}): Promise<AiInferenceResult> {
-  const prepared = await step.run("validate-and-prepare", async () => {
-    const parsed = aiInferenceEventDataSchema.safeParse(event.data);
+interface JobTelemetry {
+  span: Span;
+  logMeta: Record<string, unknown>;
+}
+
+async function runWithJobObservability<T>(
+  options: {
+    functionId: string;
+    eventName: string;
+    eventData?: unknown;
+  },
+  fn: (telemetry: JobTelemetry) => Promise<T>,
+): Promise<T> {
+  const correlation = extractCorrelationFromEventData(options.eventData);
+  const parent = getCorrelationContext();
+  const startedAt = performance.now();
+  const logMeta: Record<string, unknown> = {};
+
+  return runWithCorrelationContext(
+    {
+      requestId: correlation.requestId ?? parent?.requestId,
+      traceId: correlation.traceId ?? parent?.traceId,
+      userId: correlation.userId ?? parent?.userId,
+      locale: correlation.locale ?? parent?.locale,
+      source: "inngest",
+    },
+    () =>
+      withSpan(
+        "inngest.function",
+        {
+          functionId: options.functionId,
+          eventName: options.eventName,
+          userId: correlation.userId,
+        },
+        async (span) => {
+          logger.info(
+            {
+              functionId: options.functionId,
+              eventName: options.eventName,
+            },
+            "Inngest function started",
+          );
+          try {
+            const result = await fn({ span, logMeta });
+            const durationMs = Math.round(performance.now() - startedAt);
+            span.setAttribute("durationMs", durationMs);
+            logger.info(
+              {
+                functionId: options.functionId,
+                eventName: options.eventName,
+                durationMs,
+                ...logMeta,
+              },
+              "Inngest function completed",
+            );
+            return result;
+          } catch (error) {
+            const durationMs = Math.round(performance.now() - startedAt);
+            const nonRetriable = error instanceof NonRetriableError;
+            span.setAttribute("durationMs", durationMs);
+            span.setAttribute("nonRetriable", nonRetriable);
+            logger.error(
+              {
+                err: error,
+                functionId: options.functionId,
+                eventName: options.eventName,
+                durationMs,
+                nonRetriable,
+                ...logMeta,
+              },
+              nonRetriable
+                ? "Inngest function failed (non-retriable)"
+                : "Inngest function failed (retriable)",
+            );
+            throw error;
+          }
+        },
+      ),
+  );
+}
+
+interface PreparedAiInference {
+  request: AiInferenceRequest & { userId?: string };
+  provider: AiProvider;
+  model: string;
+}
+
+async function prepareAiInference(
+  eventData: unknown,
+  step: InngestStepTools,
+): Promise<PreparedAiInference> {
+  return step.run("validate-and-prepare", async () => {
+    const parsed = aiInferenceEventDataSchema.safeParse(eventData);
     if (!parsed.success) {
       throw new NonRetriableError(
         `Invalid AI inference payload: ${parsed.error.issues[0]?.message ?? "validation failed"}`,
@@ -61,7 +155,12 @@ export async function executeAiInference({
       throw error;
     }
   });
+}
 
+async function invokeAiProviderStep(
+  prepared: PreparedAiInference,
+  step: InngestStepTools,
+): Promise<AiInferenceResult> {
   const apiKey = resolveAiProviderApiKey(prepared.provider);
 
   if (prepared.provider === "openai") {
@@ -92,6 +191,57 @@ export async function executeAiInference({
   return normalizeAnthropicOutput(prepared.model, output);
 }
 
+function recordAiUsageTelemetry(
+  telemetry: JobTelemetry,
+  result: AiInferenceResult,
+): void {
+  telemetry.logMeta.usage = result.usage;
+  if (result.usage.inputTokens !== null) {
+    telemetry.span.setAttribute("usage.inputTokens", result.usage.inputTokens);
+  }
+  if (result.usage.outputTokens !== null) {
+    telemetry.span.setAttribute(
+      "usage.outputTokens",
+      result.usage.outputTokens,
+    );
+  }
+  if (result.usage.totalTokens !== null) {
+    telemetry.span.setAttribute("usage.totalTokens", result.usage.totalTokens);
+  }
+}
+
+export async function executeAiInference({
+  event,
+  step,
+}: {
+  event: { data: unknown };
+  step: InngestStepTools;
+}): Promise<AiInferenceResult> {
+  return runWithJobObservability(
+    {
+      functionId: "ai-infer-job",
+      eventName: AI_INFER_EVENT,
+      eventData: event.data,
+    },
+    async (telemetry) => {
+      const prepared = await prepareAiInference(event.data, step);
+      telemetry.logMeta["ai.provider"] = prepared.provider;
+      telemetry.logMeta["ai.model"] = prepared.model;
+      telemetry.span.setAttribute("ai.provider", prepared.provider);
+      telemetry.span.setAttribute("ai.model", prepared.model);
+
+      if (prepared.request.userId) {
+        telemetry.logMeta.userId = prepared.request.userId;
+        telemetry.span.setAttribute("userId", prepared.request.userId);
+      }
+
+      const result = await invokeAiProviderStep(prepared, step);
+      recordAiUsageTelemetry(telemetry, result);
+      return result;
+    },
+  );
+}
+
 /**
  * Durable AI inference BackgroundJob using Inngest native `step.ai.infer`.
  */
@@ -115,25 +265,40 @@ export async function executeWelcomeEmail({
   event: { data: unknown };
   step: InngestStepTools;
 }) {
-  const parsed = userWelcomeEventDataSchema.safeParse(event.data);
-  if (!parsed.success) {
-    throw new NonRetriableError(
-      `Invalid welcome email payload: ${parsed.error.issues[0]?.message ?? "validation failed"}`,
-    );
-  }
+  return runWithJobObservability(
+    {
+      functionId: "send-welcome-email-job",
+      eventName: USER_WELCOME_EVENT,
+      eventData: event.data,
+    },
+    async (telemetry) => {
+      const parsed = userWelcomeEventDataSchema.safeParse(event.data);
+      if (!parsed.success) {
+        throw new NonRetriableError(
+          `Invalid welcome email payload: ${parsed.error.issues[0]?.message ?? "validation failed"}`,
+        );
+      }
 
-  const delivery = await step.run("send-welcome-email", async () => {
-    return sendWelcomeEmail({
-      to: parsed.data.email,
-      name: parsed.data.name,
-      locale: parsed.data.locale,
-    });
-  });
+      telemetry.logMeta.userId = parsed.data.userId;
+      telemetry.logMeta.locale = parsed.data.locale;
+      telemetry.logMeta.email = maskEmail(parsed.data.email);
 
-  return {
-    userId: parsed.data.userId,
-    ...delivery,
-  };
+      const delivery = await step.run("send-welcome-email", async () => {
+        return sendWelcomeEmail({
+          to: parsed.data.email,
+          name: parsed.data.name,
+          locale: parsed.data.locale,
+        });
+      });
+
+      telemetry.logMeta.deliveryMode = delivery.mode;
+
+      return {
+        userId: parsed.data.userId,
+        ...delivery,
+      };
+    },
+  );
 }
 
 /**
@@ -151,6 +316,52 @@ export const sendWelcomeEmailJob = inngest.createFunction(
 );
 
 /**
+ * Validates and executes the generic `app/task.process` background job inside a durable step.
+ */
+export async function executeTaskBackgroundJob({
+  event,
+  step,
+}: {
+  event: { data: unknown };
+  step: InngestStepTools;
+}) {
+  return runWithJobObservability(
+    {
+      functionId: "process-task-job",
+      eventName: TASK_PROCESS_EVENT,
+      eventData: event.data,
+    },
+    async (telemetry) => {
+      const parsed = taskProcessEventDataSchema.safeParse(event.data);
+      if (!parsed.success) {
+        throw new NonRetriableError(
+          `Invalid task payload: ${parsed.error.issues[0]?.message ?? "validation failed"}`,
+        );
+      }
+
+      telemetry.logMeta.taskId = parsed.data.taskId;
+      if (parsed.data.userId) {
+        telemetry.logMeta.userId = parsed.data.userId;
+      }
+
+      const result = await step.run("execute-background-task", async () => {
+        return {
+          taskId: parsed.data.taskId,
+          userId: parsed.data.userId ?? null,
+          status: "completed",
+          completedAt: new Date().toISOString(),
+        };
+      });
+
+      return {
+        success: true,
+        data: result,
+      };
+    },
+  );
+}
+
+/**
  * Generic event-driven BackgroundJob template (`app/task.process`) behind `/api/inngest/trigger`.
  */
 export const processTaskBackgroundJob = inngest.createFunction(
@@ -160,29 +371,39 @@ export const processTaskBackgroundJob = inngest.createFunction(
     retries: 3,
   },
   { event: TASK_PROCESS_EVENT },
-  async ({ event, step }) => {
-    const parsed = taskProcessEventDataSchema.safeParse(event.data);
-    if (!parsed.success) {
-      throw new NonRetriableError(
-        `Invalid task payload: ${parsed.error.issues[0]?.message ?? "validation failed"}`,
-      );
-    }
-
-    const result = await step.run("execute-background-task", async () => {
-      return {
-        taskId: parsed.data.taskId,
-        userId: parsed.data.userId ?? null,
-        status: "completed",
-        completedAt: new Date().toISOString(),
-      };
-    });
-
-    return {
-      success: true,
-      data: result,
-    };
-  },
+  executeTaskBackgroundJob,
 );
+
+/**
+ * Executes the scheduled daily maintenance cron step with structured observability.
+ */
+export async function executeDailyMaintenance({
+  step,
+}: {
+  step: InngestStepTools;
+}) {
+  return runWithJobObservability(
+    {
+      functionId: "daily-maintenance-job",
+      eventName: "inngest/cron.daily-maintenance",
+    },
+    async (telemetry) => {
+      const summary = await step.run("run-daily-maintenance", async () => {
+        return {
+          processedRecords: 0,
+          executedAt: new Date().toISOString(),
+        };
+      });
+
+      telemetry.logMeta.processedRecords = summary.processedRecords;
+
+      return {
+        success: true,
+        summary,
+      };
+    },
+  );
+}
 
 /**
  * Scheduled daily maintenance cron skeleton (`0 0 * * *` UTC).
@@ -194,17 +415,5 @@ export const dailySyncScheduledJob = inngest.createFunction(
     name: "Daily Maintenance Scheduled Cron Job",
   },
   { cron: "0 0 * * *" },
-  async ({ step }) => {
-    const summary = await step.run("run-daily-maintenance", async () => {
-      return {
-        processedRecords: 0,
-        executedAt: new Date().toISOString(),
-      };
-    });
-
-    return {
-      success: true,
-      summary,
-    };
-  },
+  executeDailyMaintenance,
 );

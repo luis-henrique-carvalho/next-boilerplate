@@ -12,6 +12,8 @@ import {
   type BillingErrorCode,
 } from "@/features/billing/server/billing.server";
 import { resolveAppLocale } from "@/i18n/routing";
+import { runServerActionWithCorrelation } from "@/lib/observability/context.server";
+import { reportServerError } from "@/lib/observability/error-reporter.server";
 import { getCurrentSession } from "@/lib/session.server";
 
 export type BillingActionErrorCode =
@@ -36,23 +38,40 @@ export async function createCheckoutAction(
     return { ok: false, errorCode: "INVALID_INPUT" };
   }
 
-  const locale = resolveAppLocale(await getLocale());
+  return runServerActionWithCorrelation(
+    session.user.id,
+    "billing-action",
+    async () => {
+      const locale = resolveAppLocale(await getLocale());
 
-  try {
-    const result = await createCheckoutSessionForUser({
-      userId: session.user.id,
-      email: session.user.email,
-      name: session.user.name,
-      locale,
-      interval: parsed.data.interval,
-    });
-    return { ok: true, url: result.url };
-  } catch (error) {
-    if (error instanceof BillingError) {
-      return { ok: false, errorCode: error.code };
-    }
-    return { ok: false, errorCode: "GENERIC" };
-  }
+      try {
+        const result = await createCheckoutSessionForUser({
+          userId: session.user.id,
+          email: session.user.email,
+          name: session.user.name,
+          locale,
+          interval: parsed.data.interval,
+        });
+        return { ok: true, url: result.url };
+      } catch (error) {
+        if (error instanceof BillingError) {
+          return { ok: false, errorCode: error.code };
+        }
+        await reportServerError(error, {
+          source: "billing-action",
+          userId: session.user.id,
+          tags: {
+            action: "createCheckoutAction",
+            interval: parsed.data.interval,
+          },
+          extra: {
+            interval: parsed.data.interval,
+          },
+        });
+        return { ok: false, errorCode: "GENERIC" };
+      }
+    },
+  );
 }
 
 /**
@@ -64,18 +83,31 @@ export async function openBillingPortalAction(): Promise<BillingRedirectResult> 
     return { ok: false, errorCode: "UNAUTHORIZED" };
   }
 
-  const locale = resolveAppLocale(await getLocale());
+  return runServerActionWithCorrelation(
+    session.user.id,
+    "billing-action",
+    async () => {
+      const locale = resolveAppLocale(await getLocale());
 
-  try {
-    const result = await createPortalSessionForUser({
-      userId: session.user.id,
-      locale,
-    });
-    return { ok: true, url: result.url };
-  } catch (error) {
-    if (error instanceof BillingError) {
-      return { ok: false, errorCode: error.code };
-    }
-    return { ok: false, errorCode: "GENERIC" };
-  }
+      try {
+        const result = await createPortalSessionForUser({
+          userId: session.user.id,
+          locale,
+        });
+        return { ok: true, url: result.url };
+      } catch (error) {
+        if (error instanceof BillingError) {
+          return { ok: false, errorCode: error.code };
+        }
+        await reportServerError(error, {
+          source: "billing-action",
+          userId: session.user.id,
+          tags: {
+            action: "openBillingPortalAction",
+          },
+        });
+        return { ok: false, errorCode: "GENERIC" };
+      }
+    },
+  );
 }
