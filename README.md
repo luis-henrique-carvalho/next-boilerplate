@@ -1,4 +1,6 @@
-# NotebookAi
+# Next-Boilerplate
+
+Customize the project name with `pnpm app:rename "My App"` (add `--dry-run` to preview changes). Recreate the Postgres volume if the database name changes.
 
 Production-ready Next.js 16 SaaS boilerplate with localized App Router (`en` / `pt-BR`), Better Auth, Drizzle ORM + PostgreSQL, Stripe subscriptions, S3-compatible object storage, Resend transactional emails, and Inngest background & AI workflows.
 
@@ -96,8 +98,8 @@ Boundary rules:
 
 | Service                                  | Image                              | Host Ports                                                              | Notes                                                                                 |
 | ---------------------------------------- | ---------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `postgres`                               | `postgres:17-alpine`               | `5436:5432`                                                             | Dev database (`notebookai`)                                                           |
-| `s3`                                     | `ghcr.io/versity/versitygw:v1.8.0` | `9012:9000` (S3 API), `9013:9001` (WebUI)                               | Auto-creates bucket `notebookai`; default creds `s3admin` / `s3admin123`              |
+| `postgres`                               | `postgres:17-alpine`               | `5436:5432`                                                             | Dev database (`next_boilerplate`)                                                           |
+| `s3`                                     | `ghcr.io/versity/versitygw:v1.8.0` | `9012:9000` (S3 API), `9013:9001` (WebUI)                               | Auto-creates bucket `next-boilerplate`; default creds `s3admin` / `s3admin123`              |
 | `inngest`                                | `inngest/inngest:latest`           | `8288:8288` (UI), `8289:8289` (Connect)                                 | Polls `http://host.docker.internal:3000/api/inngest`                                  |
 | `otel-lgtm` _(profile: `observability`)_ | `grafana/otel-lgtm:latest`         | `3001:3000` (Grafana), `4317:4317` (OTLP gRPC), `4318:4318` (OTLP HTTP) | Optional local OTel collector; excluded from `pnpm db:up`, started with `pnpm obs:up` |
 
@@ -119,8 +121,8 @@ pnpm obs:down
 | Variable                                | Required     | Description                                                                                                         |
 | --------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------- |
 | `NEXT_PUBLIC_APP_URL`                   | Yes          | Public app origin (e.g. `http://localhost:3000`); drives `robots.txt`, `sitemap.xml`, `metadataBase`, and redirects |
-| `DATABASE_URL`                          | Yes          | PostgreSQL connection string (`postgresql://postgres:postgres@localhost:5436/notebookai`)                           |
-| `TEST_DATABASE_URL`                     | Tests        | Ephemeral test DB URL (`postgresql://postgres:postgres@localhost:5437/notebookai_test`)                             |
+| `DATABASE_URL`                          | Yes          | PostgreSQL connection string (`postgresql://postgres:postgres@localhost:5436/next_boilerplate`)                           |
+| `TEST_DATABASE_URL`                     | Tests        | Ephemeral test DB URL (`postgresql://postgres:postgres@localhost:5437/next_boilerplate_test`)                             |
 | `BETTER_AUTH_SECRET`                    | Yes          | 32+ character signing secret for Better Auth sessions                                                               |
 | `BETTER_AUTH_URL`                       | Yes          | Auth base URL (`http://localhost:3000`)                                                                             |
 | `GOOGLE_CLIENT_ID`                      | Optional     | Google OAuth client ID                                                                                              |
@@ -132,14 +134,14 @@ pnpm obs:down
 | `STRIPE_PRO_ANNUAL_PRICE_ID`            | Billing      | Stripe Price ID for the Pro annual plan                                                                             |
 | `STRIPE_TRIAL_DAYS`                     | Optional     | Trial period in days (defaults to configured plan catalog behavior when unset/invalid)                              |
 | `RESEND_API_KEY`                        | Email        | Resend API key (`re_...`); in non-production without a key, emails log cleanly                                      |
-| `RESEND_FROM_EMAIL`                     | Optional     | Sender address (e.g. `NotebookAi <onboarding@resend.dev>`)                                                          |
+| `RESEND_FROM_EMAIL`                     | Optional     | Sender address (e.g. `Next-Boilerplate <onboarding@resend.dev>`)                                                          |
 | `INNGEST_EVENT_KEY`                     | Prod Jobs    | Inngest event key for production                                                                                    |
 | `INNGEST_SIGNING_KEY`                   | Prod Jobs    | Inngest signing key for production                                                                                  |
 | `INNGEST_DEV`                           | Optional     | Set `1` to force Inngest dev mode                                                                                   |
 | `INNGEST_BASE_URL`                      | Optional     | Override Inngest dev/API base URL                                                                                   |
 | `S3_ENDPOINT`                           | Storage      | S3 endpoint (`http://localhost:9012` for local VersityGW)                                                           |
 | `S3_REGION`                             | Storage      | S3 region (`us-east-1`)                                                                                             |
-| `S3_BUCKET`                             | Storage      | S3 bucket name (`notebookai`)                                                                                       |
+| `S3_BUCKET`                             | Storage      | S3 bucket name (`next-boilerplate`)                                                                                       |
 | `S3_ACCESS_KEY_ID`                      | Storage      | S3 access key (`s3admin`)                                                                                           |
 | `S3_SECRET_ACCESS_KEY`                  | Storage      | S3 secret key (`s3admin123`)                                                                                        |
 | `S3_FORCE_PATH_STYLE`                   | Storage      | Set `true` for VersityGW / MinIO path-style URLs                                                                    |
@@ -151,7 +153,7 @@ pnpm obs:down
 | `OBSERVABILITY_PROVIDER`                | Optional     | Server telemetry mode: `none` (default), `otel`, or `sentry`                                                        |
 | `NEXT_PUBLIC_OBSERVABILITY_PROVIDER`    | Optional     | Client telemetry mode: `none` (default), `otel`, or `sentry`                                                        |
 | `LOG_LEVEL`                             | Optional     | Server Pino log level (`info` default; `silent` in `NODE_ENV=test`)                                                 |
-| `OTEL_SERVICE_NAME`                     | OTel         | OpenTelemetry service name (default `notebookai`)                                                                   |
+| `OTEL_SERVICE_NAME`                     | OTel         | OpenTelemetry service name (default `next-boilerplate`)                                                                   |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`           | OTel         | OTLP HTTP/gRPC collector endpoint (e.g. `http://localhost:4318`)                                                    |
 | `OTEL_EXPORTER_OTLP_HEADERS`            | OTel         | Comma-separated OTLP auth headers for production vendors                                                            |
 | `SENTRY_DSN`                            | Sentry       | Server/Edge Sentry DSN                                                                                              |
@@ -195,7 +197,7 @@ Inngest functions are served at `/api/inngest` and can be triggered from authent
 
 ## Structured Observability
 
-`NotebookAi` provides a dual-provider observability layer (`none | otel | sentry`) configured via `OBSERVABILITY_PROVIDER` and `NEXT_PUBLIC_OBSERVABILITY_PROVIDER`. `@vercel/otel` (`otel`) and `@sentry/nextjs` (`sentry`) are strictly mutually exclusive at runtime so Sentry's internal OpenTelemetry instrumentation never collides with a second OTel SDK.
+`Next-Boilerplate` provides a dual-provider observability layer (`none | otel | sentry`) configured via `OBSERVABILITY_PROVIDER` and `NEXT_PUBLIC_OBSERVABILITY_PROVIDER`. `@vercel/otel` (`otel`) and `@sentry/nextjs` (`sentry`) are strictly mutually exclusive at runtime so Sentry's internal OpenTelemetry instrumentation never collides with a second OTel SDK.
 
 ### Provider Modes
 
@@ -217,11 +219,11 @@ Inngest functions are served at `/api/inngest` and can be triggered from authent
         ```env
         OBSERVABILITY_PROVIDER=otel
         NEXT_PUBLIC_OBSERVABILITY_PROVIDER=otel
-        OTEL_SERVICE_NAME=notebookai
+        OTEL_SERVICE_NAME=next-boilerplate
         OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
         ```
 
-     3. Run `pnpm dev` and open Grafana at `http://localhost:3001` (pre-provisioned **NotebookAi Overview** dashboard under the `NotebookAi` folder, plus Tempo, Loki, and Prometheus). Browser runtime/boundary errors are sent to `/api/observability/client-error` (Zod-validated and rate-limited) and recorded as structured error logs + OTel span events.
+     3. Run `pnpm dev` and open Grafana at `http://localhost:3001` (pre-provisioned **Next-Boilerplate Overview** dashboard under the `Next-Boilerplate` folder, plus Tempo, Loki, and Prometheus). Browser runtime/boundary errors are sent to `/api/observability/client-error` (Zod-validated and rate-limited) and recorded as structured error logs + OTel span events.
      4. Stop the local observability container with `pnpm obs:down`.
 
    - **Production:** Point `OTEL_EXPORTER_OTLP_ENDPOINT` (and `OTEL_EXPORTER_OTLP_HEADERS` if required by your vendor) to any OTLP-compatible backend (Grafana Cloud, Honeycomb, Datadog, etc.). `@vercel/otel` is registered once in `src/instrumentation.ts`.

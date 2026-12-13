@@ -1,8 +1,9 @@
 {
-  "name": "NotebookAi",
+  "name": "Next-Boilerplate",
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "app:rename": "node scripts/rename-app.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

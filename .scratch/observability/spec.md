@@ -4,7 +4,7 @@ Status: ready-for-agent
 
 ## Problem Statement
 
-Developers cloning `NotebookAi` currently have no structured logging, distributed tracing, request correlation, or centralized error reporting across Next.js 16 App Router pages, API route handlers, Server Actions, database queries, external integrations (Better Auth, Stripe, Resend, S3, AI inference), or `BackgroundJob` executions. Errors in client boundaries only call `console.error`, several server `catch` blocks swallow failures silently, and switching between an open-source OTLP stack and Sentry requires ad-hoc wiring.
+Developers cloning `Next-Boilerplate` currently have no structured logging, distributed tracing, request correlation, or centralized error reporting across Next.js 16 App Router pages, API route handlers, Server Actions, database queries, external integrations (Better Auth, Stripe, Resend, S3, AI inference), or `BackgroundJob` executions. Errors in client boundaries only call `console.error`, several server `catch` blocks swallow failures silently, and switching between an open-source OTLP stack and Sentry requires ad-hoc wiring.
 
 ## Solution
 

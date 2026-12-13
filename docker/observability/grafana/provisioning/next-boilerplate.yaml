@@ -1,12 +1,12 @@
 apiVersion: 1
 
 providers:
-  - name: "NotebookAi"
+  - name: "Next-Boilerplate"
     orgId: 1
-    folder: "NotebookAi"
+    folder: "Next-Boilerplate"
     type: file
     disableDeletion: false
     editable: true
     options:
-      path: /otel-lgtm/grafana/dashboards/notebookai
+      path: /otel-lgtm/grafana/dashboards/next-boilerplate
       foldersFromFilesStructure: false

@@ -19,7 +19,7 @@ describe("app-config", () => {
     expect(toAppSlug("Next-Boilerplate")).toBe("next-boilerplate");
     expect(toAppSlug("My Cool App")).toBe("my-cool-app");
     expect(toAppSlug("  Café & Co.! ")).toBe("cafe-co");
-    expect(toAppSlug("NotebookAi")).toBe("notebookai");
+    expect(toAppSlug("Next-Boilerplate")).toBe("next-boilerplate");
     expect(toAppSlug("   ")).toBe("next-boilerplate");
     expect(toAppSlug("!!!")).toBe("next-boilerplate");
   });

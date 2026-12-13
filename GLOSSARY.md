@@ -1,4 +1,4 @@
-# NotebookAi Domain Glossary
+# Next-Boilerplate Domain Glossary
 
 Canonical terms for authentication, session lifecycle, and localization across the codebase.
 

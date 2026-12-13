@@ -8,5 +8,5 @@
 
 - [x] `src/lib/shared/app-config.ts` exports `DEFAULT_APP_NAME = "Next-Boilerplate"`, `toAppSlug()`, `toDbName()`, and `getAppConfig()` with unit tests
 - [x] Auth, email transport/templates, observability default `serviceName`, Inngest client (`id` and middleware name), and metadata (`layout.tsx`, `global-not-found.tsx`) read from `getAppConfig()`
-- [x] `messages/en/*.json` and `messages/pt-BR/*.json` replace hardcoded `NotebookAi` strings with `{appName}` (and `{legalEmail}` / `{privacyEmail}` in `legal.json`) and all UI/RSC/email callers pass the parameterized values
+- [x] `messages/en/*.json` and `messages/pt-BR/*.json` replace hardcoded `Next-Boilerplate` strings with `{appName}` (and `{legalEmail}` / `{privacyEmail}` in `legal.json`) and all UI/RSC/email callers pass the parameterized values
 - [x] Unit, integration, and `e2e/auth-i18n.spec.ts` tests pass with `./.agents/scripts/verify.sh --quick`

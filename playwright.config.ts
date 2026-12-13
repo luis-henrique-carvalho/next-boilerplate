@@ -39,7 +39,7 @@ export default defineConfig({
             BETTER_AUTH_URL: baseURL,
             DATABASE_URL:
               process.env.TEST_DATABASE_URL ??
-              "postgresql://postgres:postgres@localhost:5437/notebookai_test",
+              "postgresql://postgres:postgres@localhost:5437/next_boilerplate_test",
           },
         },
       }),

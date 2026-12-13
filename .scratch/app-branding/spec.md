@@ -4,7 +4,7 @@ Status: ready-for-agent
 
 ## Problem Statement
 
-The boilerplate currently hardcodes `"NotebookAi"` / `"notebookai"` / `"fastnext-app"` across auth config, transactional emails, OpenTelemetry `serviceName`, Inngest client ID, SEO metadata, i18n JSON catalogs (`messages/en/*.json`, `messages/pt-BR/*.json`), Docker Compose services/volumes, Grafana provisioning, CI, and docs. Starting a new project requires hunting down 100+ occurrences manually.
+The boilerplate currently hardcodes `"Next-Boilerplate"` / `"next-boilerplate"` / `"next-boilerplate"` across auth config, transactional emails, OpenTelemetry `serviceName`, Inngest client ID, SEO metadata, i18n JSON catalogs (`messages/en/*.json`, `messages/pt-BR/*.json`), Docker Compose services/volumes, Grafana provisioning, CI, and docs. Starting a new project requires hunting down 100+ occurrences manually.
 
 ## Solution
 
@@ -27,7 +27,7 @@ The boilerplate currently hardcodes `"NotebookAi"` / `"notebookai"` / `"fastnext
   - Update affected unit/integration/E2E tests (`e2e/auth-i18n.spec.ts`, etc.) and verify with `./.agents/scripts/verify.sh --quick`.
 - **Ticket 02 (`pnpm app:rename` CLI + Infra/Grafana/CI/Docs/Historical `.scratch/` Rename)**:
   - Create `scripts/rename-app.mjs` (+ unit test) and expose `"app:rename": "node scripts/rename-app.mjs"` in `package.json`.
-  - Rename all infra/config/Grafana/CI/test-utils/docs and historical `.scratch/` occurrences from `NotebookAi` / `notebookai` / `fastnext-app` to `Next-Boilerplate` / `next-boilerplate` / `next_boilerplate` (updating `docker/observability/grafana/provisioning/` and `dashboards/` filenames cleanly).
+  - Rename all infra/config/Grafana/CI/test-utils/docs and historical `.scratch/` occurrences from `Next-Boilerplate` / `next-boilerplate` / `next-boilerplate` to `Next-Boilerplate` / `next-boilerplate` / `next_boilerplate` (updating `docker/observability/grafana/provisioning/` and `dashboards/` filenames cleanly).
   - Verify `docker compose config --quiet` and `./.agents/scripts/verify.sh --e2e`.
 
 ## Testing Decisions

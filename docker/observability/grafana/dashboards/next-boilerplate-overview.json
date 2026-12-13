@@ -37,7 +37,7 @@
       },
       "targets": [
         {
-          "expr": "sum(rate(traces_spanmetrics_calls_total{service_name=\"notebookai\"}[$__rate_interval])) by (span_name)",
+          "expr": "sum(rate(traces_spanmetrics_calls_total{service_name=\"next-boilerplate\"}[$__rate_interval])) by (span_name)",
           "legendFormat": "{{span_name}}",
           "refId": "A"
         }
@@ -77,7 +77,7 @@
       },
       "targets": [
         {
-          "expr": "sum(rate(traces_spanmetrics_calls_total{service_name=\"notebookai\",status_code=\"STATUS_CODE_ERROR\"}[$__rate_interval])) by (span_name)",
+          "expr": "sum(rate(traces_spanmetrics_calls_total{service_name=\"next-boilerplate\",status_code=\"STATUS_CODE_ERROR\"}[$__rate_interval])) by (span_name)",
           "legendFormat": "{{span_name}}",
           "refId": "A"
         }
@@ -114,7 +114,7 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum(rate(traces_spanmetrics_duration_milliseconds_bucket{service_name=\"notebookai\"}[$__rate_interval])) by (le, span_name))",
+          "expr": "histogram_quantile(0.95, sum(rate(traces_spanmetrics_duration_milliseconds_bucket{service_name=\"next-boilerplate\"}[$__rate_interval])) by (le, span_name))",
           "legendFormat": "{{span_name}}",
           "refId": "A"
         }
@@ -140,7 +140,7 @@
       "targets": [
         {
           "limit": 25,
-          "query": "{ resource.service.name = \"notebookai\" }",
+          "query": "{ resource.service.name = \"next-boilerplate\" }",
           "queryType": "traceql",
           "refId": "A",
           "tableType": "traces"
@@ -167,7 +167,7 @@
       "targets": [
         {
           "limit": 25,
-          "query": "{ resource.service.name = \"notebookai\" && status = error }",
+          "query": "{ resource.service.name = \"next-boilerplate\" && status = error }",
           "queryType": "traceql",
           "refId": "A",
           "tableType": "traces"
@@ -194,7 +194,7 @@
       "targets": [
         {
           "limit": 25,
-          "query": "{ resource.service.name = \"notebookai\" && (name =~ \"billing.*\" || name =~ \"storage.*\" || name =~ \"auth.*\" || name =~ \"inngest.*\" || name =~ \"ai.*\") }",
+          "query": "{ resource.service.name = \"next-boilerplate\" && (name =~ \"billing.*\" || name =~ \"storage.*\" || name =~ \"auth.*\" || name =~ \"inngest.*\" || name =~ \"ai.*\") }",
           "queryType": "traceql",
           "refId": "A",
           "tableType": "traces"
@@ -206,7 +206,7 @@
   ],
   "refresh": "10s",
   "schemaVersion": 39,
-  "tags": ["notebookai", "opentelemetry", "tempo"],
+  "tags": ["next-boilerplate", "opentelemetry", "tempo"],
   "templating": {
     "list": []
   },
@@ -216,7 +216,7 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "NotebookAi Overview",
-  "uid": "notebookai-overview",
+  "title": "Next-Boilerplate Overview",
+  "uid": "next-boilerplate-overview",
   "version": 1
 }

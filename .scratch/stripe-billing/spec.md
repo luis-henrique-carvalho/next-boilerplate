@@ -4,7 +4,7 @@ Status: ready-for-agent
 
 ## Problem Statement
 
-`NotebookAi` currently contains only minimal Stripe stubs: `src/app/api/checkout/stripe/route.ts` accepts an arbitrary `priceId` without checking authentication, omits user metadata and `[locale]` prefixes in redirect URLs, and `src/app/api/webhooks/stripe/route.ts` logs `checkout.session.completed` without persisting anything to PostgreSQL. There is no `subscription` schema, no Stripe Customer Portal route, no free trial eligibility tracking, no pricing UI, and no billing management screen.
+`Next-Boilerplate` currently contains only minimal Stripe stubs: `src/app/api/checkout/stripe/route.ts` accepts an arbitrary `priceId` without checking authentication, omits user metadata and `[locale]` prefixes in redirect URLs, and `src/app/api/webhooks/stripe/route.ts` logs `checkout.session.completed` without persisting anything to PostgreSQL. There is no `subscription` schema, no Stripe Customer Portal route, no free trial eligibility tracking, no pricing UI, and no billing management screen.
 
 ## Solution
 
