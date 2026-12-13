@@ -91,7 +91,7 @@ function readCurrentBranding(rootDir) {
 function transformAppConfig(content, next) {
   return content
     .replace(
-      /(export const DEFAULT_APP_NAME\s*=\s*)(["'])[^"']*\2/,
+      /(export const DEFAULT_APP_NAME\s*=\s*)(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/,
       (_match, prefix) => `${prefix}${JSON.stringify(next.displayName)}`,
     )
     .replace(

@@ -416,6 +416,18 @@ describe("renameApp", () => {
     ).toBe(false);
   });
 
+  it("renames again after a name containing quotes", () => {
+    const rootDir = createTempRepoFixture();
+    renameApp({ displayName: `Bob's "App"`, rootDir });
+    renameApp({ displayName: "Final Brand", rootDir });
+    expect(
+      fs.readFileSync(
+        path.join(rootDir, "src/lib/shared/app-config.ts"),
+        "utf8",
+      ),
+    ).toContain('DEFAULT_APP_NAME = "Final Brand"');
+  });
+
   it("handles consecutive renames including single-word to multi-word transitions", () => {
     const rootDir = createTempRepoFixture();
 
