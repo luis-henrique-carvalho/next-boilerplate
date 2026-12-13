@@ -9,6 +9,7 @@ import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { loadMessages, pickMessages } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
+import { getAppUrl } from "@/lib/app-url";
 
 const googleSansFlex = Google_Sans_Flex({
   subsets: ["latin"],
@@ -47,10 +48,33 @@ export async function generateMetadata({
     locale: resolvedLocale,
     namespace: "Landing.metadata",
   });
+  const title = t("title");
+  const description = t("description");
 
   return {
-    title: t("title"),
-    description: t("description"),
+    metadataBase: new URL(getAppUrl()),
+    title,
+    description,
+    alternates: {
+      canonical: `/${resolvedLocale}`,
+      languages: {
+        en: "/en",
+        "pt-BR": "/pt-BR",
+      },
+    },
+    openGraph: {
+      title,
+      description,
+      url: `/${resolvedLocale}`,
+      siteName: "NotebookAi",
+      locale: resolvedLocale === "pt-BR" ? "pt_BR" : "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
 }
 
@@ -74,6 +98,7 @@ export default async function LocaleLayout({
   const messages = pickMessages(await loadMessages(locale), [
     "Common",
     "Billing",
+    "Errors",
   ]);
 
   return (

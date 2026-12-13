@@ -1,0 +1,76 @@
+{
+  "backHome": "Back to home",
+  "lastUpdatedLabel": "Last updated",
+  "lastUpdatedDate": "April 2026",
+  "boilerplateNote": "This document is a structured SaaS boilerplate template. Replace placeholder company details, jurisdiction, and contact addresses before public launch.",
+  "terms": {
+    "metadata": {
+      "title": "Terms of Service — NotebookAi",
+      "description": "Terms of Service governing access to and use of the NotebookAi platform."
+    },
+    "badge": "Legal",
+    "title": "Terms of Service",
+    "subtitle": "Please read these terms carefully before creating an account or using NotebookAi.",
+    "sections": {
+      "acceptance": {
+        "title": "1. Acceptance of Terms",
+        "body": "By accessing or using NotebookAi, you agree to be bound by these Terms of Service and our Privacy Policy. If you are using the service on behalf of an organization, you represent that you have authority to bind that organization."
+      },
+      "accounts": {
+        "title": "2. Accounts and Security",
+        "body": "You are responsible for maintaining the confidentiality of your credentials and for all activity under your account. Provide accurate registration details and notify us promptly of any unauthorized access."
+      },
+      "billing": {
+        "title": "3. Subscriptions and Billing",
+        "body": "Paid plans are billed in advance on a recurring monthly or annual cycle through Stripe. You may manage, upgrade, or cancel your subscription at any time from the billing portal; cancellations take effect at the end of the current billing period."
+      },
+      "acceptableUse": {
+        "title": "4. Acceptable Use",
+        "body": "You may not misuse the platform, attempt unauthorized access to systems or data, distribute malware, or exceed reasonable usage limits in a way that degrades service availability for other users."
+      },
+      "liability": {
+        "title": "5. Disclaimers and Limitation of Liability",
+        "body": "The service is provided on an 'as is' and 'as available' basis. To the maximum extent permitted by applicable law, NotebookAi disclaims implied warranties and limits aggregate liability to the fees paid by you in the twelve months preceding a claim."
+      },
+      "contact": {
+        "title": "6. Contact",
+        "body": "Questions about these Terms of Service can be directed to legal@notebookai.example."
+      }
+    }
+  },
+  "privacy": {
+    "metadata": {
+      "title": "Privacy Policy — NotebookAi",
+      "description": "How NotebookAi collects, uses, stores, and protects your personal information."
+    },
+    "badge": "Legal",
+    "title": "Privacy Policy",
+    "subtitle": "This policy explains what information NotebookAi collects, how we use it, and the choices you have.",
+    "sections": {
+      "collection": {
+        "title": "1. Information We Collect",
+        "body": "We collect account details you provide directly (such as your name, email address, and profile avatar), authentication and session metadata, billing status identifiers from Stripe, and files or prompts you choose to submit."
+      },
+      "usage": {
+        "title": "2. How We Use Information",
+        "body": "We use collected data to authenticate your sessions, deliver core workspace features, process subscriptions, send transactional emails, prevent abuse, and improve service reliability."
+      },
+      "processors": {
+        "title": "3. Third-Party Service Providers",
+        "body": "We rely on trusted infrastructure providers—including PostgreSQL hosting, S3-compatible object storage, Stripe for payment processing, Resend for transactional email, and configured AI inference providers—solely to operate the service."
+      },
+      "retention": {
+        "title": "4. Data Retention and Your Rights",
+        "body": "We retain account data for as long as your account remains active or as required by law. Depending on your jurisdiction, you may request access, correction, export, or deletion of your personal data."
+      },
+      "security": {
+        "title": "5. Security Measures",
+        "body": "We apply industry-standard transport encryption, hashed passwords, signed session cookies, and scoped object-storage access controls to protect your information."
+      },
+      "contact": {
+        "title": "6. Privacy Contact",
+        "body": "To exercise your privacy rights or ask questions about this policy, contact privacy@notebookai.example."
+      }
+    }
+  }
+}

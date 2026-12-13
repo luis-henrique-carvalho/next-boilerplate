@@ -33,5 +33,10 @@
     "title": "Página não encontrada",
     "description": "A página que você procura não existe ou foi movida.",
     "cta": "Voltar para o início"
+  },
+  "legal": {
+    "navLabel": "Informações legais",
+    "terms": "Termos de Uso",
+    "privacy": "Política de Privacidade"
   }
 }
