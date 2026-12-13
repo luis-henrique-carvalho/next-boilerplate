@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ArrowLeftIcon, BookOpenIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { resolveAppLocale } from "@/i18n/routing";
+import { resolveAppLocale, routing } from "@/i18n/routing";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
 import { ModeToggle } from "@/components/shared/mode-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -30,20 +30,42 @@ export async function buildLegalMetadata(
   documentKey: "terms" | "privacy",
 ): Promise<Metadata> {
   const resolvedLocale = resolveAppLocale(locale);
-  const t = await getTranslations({
-    locale: resolvedLocale,
-    namespace: `Legal.${documentKey}.metadata`,
-  });
+  const [t, tCommon] = await Promise.all([
+    getTranslations({
+      locale: resolvedLocale,
+      namespace: `Legal.${documentKey}.metadata`,
+    }),
+    getTranslations({
+      locale: resolvedLocale,
+      namespace: "Common",
+    }),
+  ]);
+
+  const title = t("title");
+  const description = t("description");
+  const languages = Object.fromEntries(
+    routing.locales.map((loc) => [loc, `/${loc}/${documentKey}`]),
+  );
 
   return {
-    title: t("title"),
-    description: t("description"),
+    title,
+    description,
     alternates: {
       canonical: `/${resolvedLocale}/${documentKey}`,
-      languages: {
-        en: `/en/${documentKey}`,
-        "pt-BR": `/pt-BR/${documentKey}`,
-      },
+      languages,
+    },
+    openGraph: {
+      title,
+      description,
+      url: `/${resolvedLocale}/${documentKey}`,
+      siteName: tCommon("brandName"),
+      locale: resolvedLocale === "pt-BR" ? "pt_BR" : "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
     },
   };
 }

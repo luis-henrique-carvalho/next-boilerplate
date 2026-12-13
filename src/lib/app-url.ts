@@ -7,5 +7,13 @@ const DEFAULT_APP_URL = "http://localhost:3000";
 export function getAppUrl(): string {
   const raw = process.env.NEXT_PUBLIC_APP_URL?.trim();
   const candidate = raw && raw.length > 0 ? raw : DEFAULT_APP_URL;
-  return candidate.replace(/\/+$/, "");
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return candidate.replace(/\/+$/, "");
+    }
+  } catch {
+    // Fall back to default localhost URL when NEXT_PUBLIC_APP_URL is invalid.
+  }
+  return DEFAULT_APP_URL;
 }

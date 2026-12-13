@@ -26,7 +26,7 @@ export async function LandingFooter() {
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <nav
-            aria-label="Legal"
+            aria-label={tCommon("legal.navLabel")}
             className="flex items-center gap-4 text-sm text-muted-foreground"
           >
             <Link

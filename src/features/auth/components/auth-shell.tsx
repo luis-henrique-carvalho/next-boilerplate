@@ -38,7 +38,7 @@ export async function AuthShell({ children }: AuthShellProps) {
 
       <footer className="w-full px-4 pb-6 sm:px-6 md:px-10">
         <nav
-          aria-label="Legal"
+          aria-label={tCommon("legal.navLabel")}
           className="mx-auto flex w-full max-w-5xl items-center justify-center gap-4 text-xs text-muted-foreground"
         >
           <Link
