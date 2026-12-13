@@ -1,6 +1,10 @@
 import { getAppConfig } from "@/lib/shared/app-config";
+import { parseObservabilityProvider } from "./observability-provider";
 
-export type ObservabilityProvider = "none" | "otel" | "sentry";
+export { parseObservabilityProvider } from "./observability-provider";
+export type { ObservabilityProvider } from "./observability-provider";
+
+import type { ObservabilityProvider } from "./observability-provider";
 
 export type LogLevel =
   "fatal" | "error" | "warn" | "info" | "debug" | "trace" | "silent";
@@ -30,19 +34,6 @@ const VALID_LOG_LEVELS: ReadonlySet<string> = new Set([
   "trace",
   "silent",
 ]);
-
-/**
- * Resolves a raw environment value into a valid ObservabilityProvider, defaulting to "none".
- */
-export function parseObservabilityProvider(
-  raw: string | undefined,
-): ObservabilityProvider {
-  const normalized = raw?.trim().toLowerCase();
-  if (normalized === "otel" || normalized === "sentry") {
-    return normalized;
-  }
-  return "none";
-}
 
 function parseLogLevel(raw: string | undefined, isTest: boolean): LogLevel {
   const normalized = raw?.trim().toLowerCase();

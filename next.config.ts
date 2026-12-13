@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
 import createNextIntlPlugin from "next-intl/plugin";
-import { parseObservabilityProvider } from "./src/lib/observability/observability.config";
+import { parseObservabilityProvider } from "./src/lib/observability/observability-provider";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
