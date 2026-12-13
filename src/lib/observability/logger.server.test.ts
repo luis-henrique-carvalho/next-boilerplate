@@ -157,6 +157,34 @@ describe("logger.server", () => {
     expect(entry?.safeField).toBe("visible");
   });
 
+  it("scrubs Postgres credentials, Bearer tokens, and sensitive query params from serialized err message and stack", () => {
+    const { stream, entries } = createMemoryStream();
+    const testLogger = createServerLogger({
+      level: "error",
+      destination: stream,
+    });
+
+    const err = new Error(
+      "Query failed for postgresql://postgres:secretPass@db.internal:5432/app with Bearer tok_secret_999 and https://app.test/cb?token=t1&key=k1&secret=s1",
+    );
+    err.stack =
+      "Error: Query failed for postgresql://postgres:secretPass@db.internal:5432/app with Bearer tok_secret_999\n    at run (src/db.ts:10:5)";
+
+    testLogger.error({ err }, "Database error");
+
+    const [entry] = entries();
+    const serialized = JSON.stringify(entry);
+    expect(serialized).not.toContain("secretPass");
+    expect(serialized).not.toContain("tok_secret_999");
+    expect(serialized).not.toContain("token=t1");
+    expect(serialized).not.toContain("key=k1");
+    expect(serialized).not.toContain("secret=s1");
+    expect(serialized).toContain(
+      "postgresql://[REDACTED]@db.internal:5432/app",
+    );
+    expect(serialized).toContain("Bearer [REDACTED]");
+  });
+
   it("masks email addresses in production mode and preserves them in non-production", () => {
     expect(maskEmail("ada.lovelace@example.com", true)).toBe(
       "ad***@example.com",

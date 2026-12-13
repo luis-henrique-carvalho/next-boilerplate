@@ -2,20 +2,32 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const mockSentryInit = vi.fn();
-const mockSentryCaptureException = vi.fn();
-const mockSentryAddBreadcrumb = vi.fn();
-const mockSentryCaptureRouterTransitionStart = vi.fn();
-
-vi.mock("@sentry/nextjs", () => ({
-  init: (...args: unknown[]) => mockSentryInit(...args),
-  captureException: (...args: unknown[]) => mockSentryCaptureException(...args),
-  addBreadcrumb: (...args: unknown[]) => mockSentryAddBreadcrumb(...args),
-  captureRouterTransitionStart: (...args: unknown[]) =>
-    mockSentryCaptureRouterTransitionStart(...args),
+const {
+  mockSentryModuleLoad,
+  mockSentryInit,
+  mockSentryCaptureException,
+  mockSentryAddBreadcrumb,
+  mockSentryCaptureRouterTransitionStart,
+} = vi.hoisted(() => ({
+  mockSentryModuleLoad: vi.fn(),
+  mockSentryInit: vi.fn(),
+  mockSentryCaptureException: vi.fn(),
+  mockSentryAddBreadcrumb: vi.fn(),
+  mockSentryCaptureRouterTransitionStart: vi.fn(),
 }));
 
-import { onRouterTransitionStart } from "@/instrumentation-client";
+vi.mock("@sentry/nextjs", () => {
+  mockSentryModuleLoad();
+  return {
+    init: (...args: unknown[]) => mockSentryInit(...args),
+    captureException: (...args: unknown[]) =>
+      mockSentryCaptureException(...args),
+    addBreadcrumb: (...args: unknown[]) => mockSentryAddBreadcrumb(...args),
+    captureRouterTransitionStart: (...args: unknown[]) =>
+      mockSentryCaptureRouterTransitionStart(...args),
+  };
+});
+
 import {
   CLIENT_ERROR_LIMITS,
   clientErrorReportSchema,
@@ -43,7 +55,7 @@ describe("client-reporter & instrumentation-client", () => {
     vi.unstubAllGlobals();
   });
 
-  it("contains zero server-only or *.server* imports in client-reporter and instrumentation-client", () => {
+  it("contains zero server-only, *.server*, or static @sentry/nextjs imports in client-reporter and instrumentation-client", () => {
     const reporterSrc = fs.readFileSync(
       path.resolve(process.cwd(), "src/lib/observability/client-reporter.ts"),
       "utf8",
@@ -56,6 +68,52 @@ describe("client-reporter & instrumentation-client", () => {
     for (const source of [reporterSrc, instrumentationSrc]) {
       expect(source).not.toMatch(/server-only/);
       expect(source).not.toMatch(/\.server['"]/);
+      expect(source).not.toMatch(
+        /^import\s+(?!type\b)[^;]*["']@sentry\/nextjs["']/m,
+      );
+    }
+    expect(reporterSrc).toMatch(/import\(["']@sentry\/nextjs["']\)/);
+  });
+
+  it("does not dynamically import @sentry/nextjs in none or otel modes", async () => {
+    vi.resetModules();
+    mockSentryModuleLoad.mockClear();
+
+    const reporter = await import("./client-reporter");
+    const instrumentation = await import("@/instrumentation-client");
+
+    try {
+      vi.stubEnv("NEXT_PUBLIC_OBSERVABILITY_PROVIDER", "none");
+      reporter.initClientObservability();
+      instrumentation.onRouterTransitionStart("/en/home", "push");
+      reporter.reportClientError(new Error("none failure"), {
+        scope: "runtime",
+      });
+
+      vi.stubEnv("NEXT_PUBLIC_OBSERVABILITY_PROVIDER", "otel");
+      vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", "https://public@sentry.io/999");
+      const sendBeaconSpy = vi.fn(() => true);
+      Object.defineProperty(navigator, "sendBeacon", {
+        configurable: true,
+        value: sendBeaconSpy,
+      });
+
+      reporter.initClientObservability();
+      instrumentation.onRouterTransitionStart("/en/otel", "push");
+      reporter.reportClientError(new Error("otel failure"), {
+        scope: "runtime",
+      });
+
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(mockSentryModuleLoad).not.toHaveBeenCalled();
+      expect(mockSentryInit).not.toHaveBeenCalled();
+      expect(mockSentryAddBreadcrumb).not.toHaveBeenCalled();
+      expect(mockSentryCaptureRouterTransitionStart).not.toHaveBeenCalled();
+      expect(mockSentryCaptureException).not.toHaveBeenCalled();
+    } finally {
+      reporter.resetClientReporterState();
     }
   });
 
@@ -194,41 +252,62 @@ describe("client-reporter & instrumentation-client", () => {
     expect(sendBeaconSpy).toHaveBeenCalledTimes(2);
   });
 
-  it("initializes Sentry synchronously and forwards errors and router transitions in sentry mode", () => {
-    vi.stubEnv("NEXT_PUBLIC_OBSERVABILITY_PROVIDER", "sentry");
-    vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", "https://public@sentry.io/999");
-    vi.stubEnv("NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE", "0.5");
+  it("lazy-loads Sentry without blocking init and forwards errors and router transitions in sentry mode", async () => {
+    vi.resetModules();
+    mockSentryModuleLoad.mockClear();
 
-    initClientObservability();
-    expect(mockSentryInit).toHaveBeenCalledWith({
-      dsn: "https://public@sentry.io/999",
-      tracesSampleRate: 0.5,
-    });
+    const reporter = await import("./client-reporter");
+    const instrumentation = await import("@/instrumentation-client");
 
-    onRouterTransitionStart("/en/billing?session_id=cs_123", "push");
-    expect(mockSentryAddBreadcrumb).toHaveBeenCalledWith(
-      expect.objectContaining({
-        category: "navigation",
-        message: "/en/billing",
-      }),
-    );
-    expect(mockSentryCaptureRouterTransitionStart).toHaveBeenCalledWith(
-      "/en/billing",
-      "push",
-    );
+    try {
+      vi.stubEnv("NEXT_PUBLIC_OBSERVABILITY_PROVIDER", "sentry");
+      vi.stubEnv("NEXT_PUBLIC_SENTRY_DSN", "https://public@sentry.io/999");
+      vi.stubEnv("NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE", "0.5");
 
-    const boom = Object.assign(new Error("Sentry crash"), { digest: "dg_1" });
-    reportClientError(boom, { scope: "runtime", route: "/en/billing" });
-    expect(mockSentryCaptureException).toHaveBeenCalledWith(
-      boom,
-      expect.objectContaining({
-        tags: { scope: "runtime", digest: "dg_1" },
-        extra: expect.objectContaining({
-          route: "/en/billing",
-          digest: "dg_1",
-        }),
-      }),
-    );
+      reporter.initClientObservability();
+      expect(mockSentryInit).not.toHaveBeenCalled();
+
+      instrumentation.onRouterTransitionStart(
+        "/en/billing?session_id=cs_123",
+        "push",
+      );
+
+      const boom = Object.assign(new Error("Sentry crash"), { digest: "dg_1" });
+      reporter.reportClientError(boom, {
+        scope: "runtime",
+        route: "/en/billing",
+      });
+
+      await vi.waitFor(() => {
+        expect(mockSentryModuleLoad).toHaveBeenCalledTimes(1);
+        expect(mockSentryInit).toHaveBeenCalledWith({
+          dsn: "https://public@sentry.io/999",
+          tracesSampleRate: 0.5,
+        });
+        expect(mockSentryAddBreadcrumb).toHaveBeenCalledWith(
+          expect.objectContaining({
+            category: "navigation",
+            message: "/en/billing",
+          }),
+        );
+        expect(mockSentryCaptureRouterTransitionStart).toHaveBeenCalledWith(
+          "/en/billing",
+          "push",
+        );
+        expect(mockSentryCaptureException).toHaveBeenCalledWith(
+          boom,
+          expect.objectContaining({
+            tags: { scope: "runtime", digest: "dg_1" },
+            extra: expect.objectContaining({
+              route: "/en/billing",
+              digest: "dg_1",
+            }),
+          }),
+        );
+      });
+    } finally {
+      reporter.resetClientReporterState();
+    }
   });
 
   it("captures window error and unhandledrejection events when initialized", () => {

@@ -1,12 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
-
-const mockReportServerError = vi.fn(async (..._args: unknown[]) => undefined);
-vi.mock("./error-reporter.server", () => ({
-  reportServerError: (...args: unknown[]) => mockReportServerError(...args),
-}));
 
 const mockWithSpan = vi.fn(
   async (
@@ -25,10 +20,16 @@ vi.mock("./tracer.server", () => ({
 
 import { withObservability } from "./api-route.server";
 import { getCorrelationContext } from "./context.server";
+import { reportServerError } from "./error-reporter.server";
+import { logger } from "./logger.server";
 
 describe("api-route.server (withObservability)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("supports zero-arg route handlers, generates x-request-id, and binds CorrelationContext", async () => {
@@ -101,7 +102,8 @@ describe("api-route.server (withObservability)", () => {
     });
   });
 
-  it("reports uncaught handler errors and rethrows them", async () => {
+  it("reports uncaught handler errors, deduplicates subsequent reportServerError calls, and rethrows", async () => {
+    const errorSpy = vi.spyOn(logger, "error").mockImplementation(() => {});
     const boom = new Error("Unexpected route crash");
     const handler = withObservability(
       async (_req: NextRequest) => {
@@ -116,11 +118,26 @@ describe("api-route.server (withObservability)", () => {
     });
 
     await expect(handler(req)).rejects.toThrow("Unexpected route crash");
-    expect(mockReportServerError).toHaveBeenCalledWith(boom, {
-      source: "api",
-      route: "/api/webhooks/stripe",
+    expect(errorSpy).toHaveBeenCalledTimes(1);
+    expect(errorSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        err: boom,
+        source: "api",
+        route: "/api/webhooks/stripe",
+        method: "POST",
+        requestId: "req-err-1",
+      }),
+      "Server error captured",
+    );
+
+    await reportServerError(boom, {
+      source: "next-instrumentation",
+      path: "/api/webhooks/stripe",
       method: "POST",
+      routeType: "route",
       requestId: "req-err-1",
     });
+
+    expect(errorSpy).toHaveBeenCalledTimes(1);
   });
 });

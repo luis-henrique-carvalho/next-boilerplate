@@ -1,4 +1,4 @@
-import * as Sentry from "@sentry/nextjs";
+import type * as SentryBrowser from "@sentry/nextjs";
 import {
   CLIENT_ERROR_LIMITS,
   type ClientErrorBreadcrumb,
@@ -8,7 +8,10 @@ import {
   sanitizeClientErrorText,
   sanitizeRoute,
 } from "./client-error.schemas";
-import { getPublicObservabilityConfig } from "./observability.config";
+import {
+  getPublicObservabilityConfig,
+  type ObservabilityPublicConfig,
+} from "./observability.config";
 
 const CLIENT_ERROR_ENDPOINT = "/api/observability/client-error";
 const DEDUP_WINDOW_MS = 5_000;
@@ -24,10 +27,67 @@ export interface ReportClientErrorOptions {
 const navigationBreadcrumbs: ClientErrorBreadcrumb[] = [];
 const recentErrorTimestamps = new Map<string, number>();
 
+let sentryModulePromise: Promise<typeof SentryBrowser> | null = null;
+let sentryInitPromise: Promise<void> | null = null;
 let sentryInitialized = false;
 let windowErrorListener: ((event: ErrorEvent) => void) | null = null;
 let unhandledRejectionListener:
   ((event: PromiseRejectionEvent) => void) | null = null;
+
+function isSentryEnabled(
+  config: ObservabilityPublicConfig = getPublicObservabilityConfig(),
+): config is ObservabilityPublicConfig & { sentryDsn: string } {
+  return config.provider === "sentry" && Boolean(config.sentryDsn);
+}
+
+function loadSentryBrowser(): Promise<typeof SentryBrowser> {
+  if (!sentryModulePromise) {
+    sentryModulePromise = import("@sentry/nextjs").catch((error: unknown) => {
+      sentryModulePromise = null;
+      throw error;
+    });
+  }
+  return sentryModulePromise;
+}
+
+function ensureSentryInitialized(config: ObservabilityPublicConfig): void {
+  if (!isSentryEnabled(config) || sentryInitialized || sentryInitPromise) {
+    return;
+  }
+
+  sentryInitPromise = loadSentryBrowser()
+    .then((sentry) => {
+      if (!sentryInitialized) {
+        sentry.init({
+          dsn: config.sentryDsn,
+          tracesSampleRate: config.sentryTracesSampleRate,
+        });
+        sentryInitialized = true;
+      }
+    })
+    .catch(() => {
+      sentryInitPromise = null;
+    });
+}
+
+function withSentryBrowser(
+  config: ObservabilityPublicConfig,
+  callback: (sentry: typeof SentryBrowser) => void,
+): void {
+  if (!isSentryEnabled(config)) {
+    return;
+  }
+
+  const initWait = sentryInitPromise ?? Promise.resolve();
+  void initWait
+    .then(() => loadSentryBrowser())
+    .then((sentry) => {
+      callback(sentry);
+    })
+    .catch(() => {
+      // Lazy Sentry loading or forwarding must never throw in client paths.
+    });
+}
 
 function parseNavigationType(
   navigationType: string | undefined,
@@ -209,8 +269,8 @@ export function recordNavigationBreadcrumb(
     }
 
     const config = getPublicObservabilityConfig();
-    if (config.provider === "sentry" && config.sentryDsn) {
-      Sentry.addBreadcrumb({
+    withSentryBrowser(config, (sentry) => {
+      sentry.addBreadcrumb({
         category: "navigation",
         message: route,
         level: "info",
@@ -218,7 +278,7 @@ export function recordNavigationBreadcrumb(
           ? { data: { navigationType: parsedNavigationType } }
           : {}),
       });
-    }
+    });
   } catch {
     // Breadcrumb recording must never disrupt client navigation.
   }
@@ -241,9 +301,9 @@ export function handleRouterTransitionStart(
   try {
     recordNavigationBreadcrumb(url, navigationType);
     const config = getPublicObservabilityConfig();
-    if (config.provider === "sentry" && config.sentryDsn) {
-      Sentry.captureRouterTransitionStart(sanitizeRoute(url), navigationType);
-    }
+    withSentryBrowser(config, (sentry) => {
+      sentry.captureRouterTransitionStart(sanitizeRoute(url), navigationType);
+    });
   } catch {
     // Navigation hooks must never break client transitions.
   }
@@ -264,19 +324,21 @@ export function reportClientError(
     }
 
     const config = getPublicObservabilityConfig();
-    if (config.provider === "sentry" && config.sentryDsn) {
+    if (isSentryEnabled(config)) {
       const exception =
         error instanceof Error ? error : new Error(report.message);
-      Sentry.captureException(exception, {
-        tags: {
-          scope: report.scope,
-          ...(report.digest ? { digest: report.digest } : {}),
-        },
-        extra: {
-          route: report.route,
-          digest: report.digest,
-          breadcrumbs: report.breadcrumbs,
-        },
+      withSentryBrowser(config, (sentry) => {
+        sentry.captureException(exception, {
+          tags: {
+            scope: report.scope,
+            ...(report.digest ? { digest: report.digest } : {}),
+          },
+          extra: {
+            route: report.route,
+            digest: report.digest,
+            breadcrumbs: report.breadcrumbs,
+          },
+        });
       });
       return;
     }
@@ -293,22 +355,12 @@ export function reportClientError(
 }
 
 /**
- * Synchronously initializes browser observability listeners and Sentry SDK (when enabled).
+ * Synchronously initializes browser observability listeners and triggers lazy Sentry setup when enabled.
  */
 export function initClientObservability(): void {
   try {
     const config = getPublicObservabilityConfig();
-    if (
-      config.provider === "sentry" &&
-      config.sentryDsn &&
-      !sentryInitialized
-    ) {
-      Sentry.init({
-        dsn: config.sentryDsn,
-        tracesSampleRate: config.sentryTracesSampleRate,
-      });
-      sentryInitialized = true;
-    }
+    ensureSentryInitialized(config);
 
     if (typeof window === "undefined") {
       return;
@@ -335,11 +387,13 @@ export function initClientObservability(): void {
 }
 
 /**
- * Resets in-memory breadcrumbs, dedup state, and window listeners (for test isolation).
+ * Resets in-memory breadcrumbs, dedup state, Sentry loader state, and window listeners (for test isolation).
  */
 export function resetClientReporterState(): void {
   navigationBreadcrumbs.length = 0;
   recentErrorTimestamps.clear();
+  sentryModulePromise = null;
+  sentryInitPromise = null;
   sentryInitialized = false;
 
   if (typeof window !== "undefined") {

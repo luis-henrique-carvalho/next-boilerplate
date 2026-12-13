@@ -1,5 +1,6 @@
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
+import { headers } from "next/headers";
 
 export interface CorrelationContext {
   requestId?: string;
@@ -46,4 +47,38 @@ export function updateCorrelationContext(
     return;
   }
   Object.assign(store, patch);
+}
+
+async function readRequestIdFromHeaders(): Promise<string | undefined> {
+  try {
+    const requestHeaders = await headers();
+    return requestHeaders.get("x-request-id")?.trim() || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Runs a Server Action inside a CorrelationContext, reusing an active parent context
+ * or safely reading `x-request-id` from `next/headers` (no-throw outside request scope).
+ */
+export async function runServerActionWithCorrelation<T>(
+  userId: string | undefined,
+  source: string,
+  fn: () => Promise<T> | T,
+): Promise<T> {
+  const parent = correlationStorage.getStore();
+  const requestId =
+    parent?.requestId ??
+    (await readRequestIdFromHeaders()) ??
+    crypto.randomUUID();
+
+  return runWithCorrelationContext(
+    {
+      requestId,
+      ...(userId ? { userId } : {}),
+      source: parent?.source ?? source,
+    },
+    fn,
+  );
 }

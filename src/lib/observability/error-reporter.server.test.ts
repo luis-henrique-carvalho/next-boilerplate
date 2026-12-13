@@ -132,4 +132,31 @@ describe("error-reporter.server", () => {
       }),
     });
   });
+
+  it("deduplicates repeated reports for the same Error instance via WeakSet while reporting distinct instances", async () => {
+    process.env.OBSERVABILITY_PROVIDER = "sentry";
+    const err = new Error("Unhandled route crash");
+
+    await reportServerError(err, {
+      source: "api",
+      route: "/api/billing",
+      requestId: "req-dup-1",
+    });
+    await reportServerError(err, {
+      source: "next-instrumentation",
+      path: "/api/billing",
+      method: "POST",
+      routeType: "route",
+      requestId: "req-dup-1",
+    });
+
+    expect(mockLoggerError).toHaveBeenCalledTimes(1);
+    expect(mockCaptureException).toHaveBeenCalledTimes(1);
+    expect(mockCaptureRequestError).not.toHaveBeenCalled();
+
+    const distinctErr = new Error("Another crash");
+    await reportServerError(distinctErr, { source: "api" });
+    expect(mockLoggerError).toHaveBeenCalledTimes(2);
+    expect(mockCaptureException).toHaveBeenCalledTimes(2);
+  });
 });

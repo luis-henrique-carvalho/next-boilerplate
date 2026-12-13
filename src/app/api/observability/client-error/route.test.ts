@@ -203,6 +203,50 @@ describe("POST /api/observability/client-error", () => {
     expect(mockLoggerError).not.toHaveBeenCalled();
   });
 
+  it("aborts chunked streams without content-length as soon as cumulative bytes exceed maxPayloadBytes", async () => {
+    let chunksPulled = 0;
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        chunksPulled += 1;
+        if (chunksPulled === 1) {
+          controller.enqueue(encoder.encode('{"name":"Error","message":"'));
+          return;
+        }
+        if (chunksPulled === 2) {
+          controller.enqueue(
+            encoder.encode("a".repeat(CLIENT_ERROR_LIMITS.maxPayloadBytes + 1)),
+          );
+          return;
+        }
+        throw new Error("Stream should have been aborted before chunk 3");
+      },
+    });
+
+    const request = new NextRequest(
+      "http://localhost:3000/api/observability/client-error",
+      {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-forwarded-for": "203.0.113.11",
+        },
+        body: stream,
+        duplex: "half",
+      } as NonNullable<ConstructorParameters<typeof NextRequest>[1]> & {
+        duplex: "half";
+      },
+    );
+
+    expect(request.headers.get("content-length")).toBeNull();
+    const response = await POST(request);
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "Payload too large" });
+    expect(chunksPulled).toBe(2);
+    expect(mockLoggerError).not.toHaveBeenCalled();
+  });
+
   it("enforces per-IP rate limiting and returns 429 with Retry-After", async () => {
     for (let i = 0; i < 20; i += 1) {
       const res = await POST(

@@ -66,10 +66,10 @@ export function checkClientErrorRateLimit(
   const maxRequests = options.maxRequests ?? DEFAULT_RATE_LIMIT_MAX_REQUESTS;
   const cutoff = now - windowMs;
 
-  if (requestBuckets.size > MAX_TRACKED_KEYS) {
+  if (requestBuckets.size >= MAX_TRACKED_KEYS) {
     pruneExpiredBuckets(cutoff);
   }
-  if (requestBuckets.size > MAX_TRACKED_KEYS) {
+  if (requestBuckets.size >= MAX_TRACKED_KEYS) {
     const oldestKey = requestBuckets.keys().next().value;
     if (oldestKey !== undefined) {
       requestBuckets.delete(oldestKey);

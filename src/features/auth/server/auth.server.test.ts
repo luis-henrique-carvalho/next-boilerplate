@@ -159,6 +159,25 @@ describe("auth-emails.server", () => {
       expect(JSON.stringify(loggedPayload)).not.toContain("secret");
     });
 
+    it("suppresses previewUrl in staging and for non-localhost URLs in test", async () => {
+      vi.stubEnv("RESEND_API_KEY", "re_your_api_key_here");
+      const infoSpy = vi.spyOn(logger, "info");
+
+      vi.stubEnv("NODE_ENV", "staging");
+      await sendVerificationEmailMessage({
+        user: { name: "Ada", email: "ada@example.com" },
+        url: "http://localhost:3000/api/auth/verify-email?token=staging-secret",
+      });
+      expect(infoSpy.mock.calls[0]?.[0]).not.toHaveProperty("previewUrl");
+
+      vi.stubEnv("NODE_ENV", "test");
+      await sendVerificationEmailMessage({
+        user: { name: "Ada", email: "ada@example.com" },
+        url: "https://staging.notebookai.example/api/auth/verify-email?token=remote-secret",
+      });
+      expect(infoSpy.mock.calls[1]?.[0]).not.toHaveProperty("previewUrl");
+    });
+
     it("sends localized email via Resend when live key is configured and throws on Resend error", async () => {
       vi.stubEnv("RESEND_API_KEY", "re_live_test_key_123");
       const sendSpy = vi

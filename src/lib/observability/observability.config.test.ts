@@ -33,7 +33,6 @@ describe("observability.config", () => {
         serviceName: "notebookai",
         sentryDsn: undefined,
         sentryTracesSampleRate: 1,
-        slowQueryThresholdMs: 200,
         isTest: true,
         isProduction: false,
       });
@@ -47,7 +46,6 @@ describe("observability.config", () => {
         OTEL_SERVICE_NAME: "notebookai-prod",
         SENTRY_DSN: "https://key@sentry.io/123",
         SENTRY_TRACES_SAMPLE_RATE: "0.25",
-        SLOW_QUERY_THRESHOLD_MS: "500",
       });
 
       expect(config).toEqual({
@@ -56,7 +54,6 @@ describe("observability.config", () => {
         serviceName: "notebookai-prod",
         sentryDsn: "https://key@sentry.io/123",
         sentryTracesSampleRate: 0.25,
-        slowQueryThresholdMs: 500,
         isTest: false,
         isProduction: true,
       });
@@ -68,13 +65,11 @@ describe("observability.config", () => {
         OBSERVABILITY_PROVIDER: "otel",
         LOG_LEVEL: "verbose",
         SENTRY_TRACES_SAMPLE_RATE: "5",
-        SLOW_QUERY_THRESHOLD_MS: "-10",
       });
 
       expect(config.provider).toBe("otel");
       expect(config.logLevel).toBe("info");
       expect(config.sentryTracesSampleRate).toBe(1);
-      expect(config.slowQueryThresholdMs).toBe(200);
     });
   });
 

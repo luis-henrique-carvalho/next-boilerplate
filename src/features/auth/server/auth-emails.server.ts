@@ -196,6 +196,10 @@ async function deliverAuthEmail(
       throw new Error("RESEND_API_KEY must be configured in production");
     }
 
+    const allowPreviewUrl =
+      process.env.NODE_ENV === "development" ||
+      (process.env.NODE_ENV === "test" && isLocalhostUrl(url));
+
     logger.info(
       {
         source: "auth-email",
@@ -203,11 +207,11 @@ async function deliverAuthEmail(
         to: maskedTo,
         locale,
         subject,
-        ...(isProduction ? {} : { previewUrl: url }),
+        ...(allowPreviewUrl ? { previewUrl: url } : {}),
       },
-      isProduction
-        ? "Auth email fallback logged (production localhost)"
-        : "Auth email preview (Resend not configured)",
+      allowPreviewUrl
+        ? "Auth email preview (Resend not configured)"
+        : "Auth email fallback logged (previewUrl suppressed)",
     );
     return;
   }

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { withObservability } from "@/lib/observability/api-route.server";
+import { updateCorrelationContext } from "@/lib/observability/context.server";
 import { logger, maskEmail } from "@/lib/observability/logger.server";
 import { resend } from "@/lib/resend";
 import { getCurrentSession } from "@/lib/session.server";
@@ -26,6 +27,7 @@ async function handlePost(req: Request) {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  updateCorrelationContext({ userId: session.user.id });
 
   let rawBody: unknown;
   try {

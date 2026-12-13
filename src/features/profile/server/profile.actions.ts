@@ -9,6 +9,7 @@ import {
   createUserPresignedUpload,
   uploadUserAvatar,
 } from "@/features/profile/server/profile-avatar.server";
+import { runServerActionWithCorrelation } from "@/lib/observability/context.server";
 import { reportServerError } from "@/lib/observability/error-reporter.server";
 import { getCurrentSession } from "@/lib/session.server";
 import {
@@ -56,30 +57,36 @@ export async function uploadAvatarAction(
     return { ok: false, errorCode: "STORAGE_UNAVAILABLE" };
   }
 
-  try {
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const result = await uploadUserAvatar({
-      userId: session.user.id,
-      bytes,
-      mimeType: file.type,
-      previousImageUrl: session.user.image,
-    });
+  return runServerActionWithCorrelation(
+    session.user.id,
+    "profile-action",
+    async () => {
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const result = await uploadUserAvatar({
+          userId: session.user.id,
+          bytes,
+          mimeType: file.type,
+          previousImageUrl: session.user.image,
+        });
 
-    revalidatePath("/[locale]/profile", "page");
-    revalidatePath("/[locale]/dashboard", "page");
+        revalidatePath("/[locale]/profile", "page");
+        revalidatePath("/[locale]/dashboard", "page");
 
-    return { ok: true, imageUrl: result.imageUrl };
-  } catch (error) {
-    if (error instanceof ImageValidationError) {
-      return { ok: false, errorCode: error.code };
-    }
-    await reportServerError(error, {
-      source: "profile-action",
-      userId: session.user.id,
-      tags: { action: "uploadAvatarAction" },
-    });
-    return { ok: false, errorCode: "GENERIC" };
-  }
+        return { ok: true, imageUrl: result.imageUrl };
+      } catch (error) {
+        if (error instanceof ImageValidationError) {
+          return { ok: false, errorCode: error.code };
+        }
+        await reportServerError(error, {
+          source: "profile-action",
+          userId: session.user.id,
+          tags: { action: "uploadAvatarAction" },
+        });
+        return { ok: false, errorCode: "GENERIC" };
+      }
+    },
+  );
 }
 
 /**
@@ -102,24 +109,30 @@ export async function createPresignedUploadAction(
     return { ok: false, errorCode: "STORAGE_UNAVAILABLE" };
   }
 
-  try {
-    const result = await createUserPresignedUpload({
-      userId: session.user.id,
-      ...parsed.data,
-    });
-    return { ok: true, ...result };
-  } catch (error) {
-    await reportServerError(error, {
-      source: "profile-action",
-      userId: session.user.id,
-      tags: {
-        action: "createPresignedUploadAction",
-        folder: parsed.data.folder,
-      },
-      extra: {
-        folder: parsed.data.folder,
-      },
-    });
-    return { ok: false, errorCode: "GENERIC" };
-  }
+  return runServerActionWithCorrelation(
+    session.user.id,
+    "profile-action",
+    async () => {
+      try {
+        const result = await createUserPresignedUpload({
+          userId: session.user.id,
+          ...parsed.data,
+        });
+        return { ok: true, ...result };
+      } catch (error) {
+        await reportServerError(error, {
+          source: "profile-action",
+          userId: session.user.id,
+          tags: {
+            action: "createPresignedUploadAction",
+            folder: parsed.data.folder,
+          },
+          extra: {
+            folder: parsed.data.folder,
+          },
+        });
+        return { ok: false, errorCode: "GENERIC" };
+      }
+    },
+  );
 }

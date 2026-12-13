@@ -3,6 +3,7 @@ import { isSpanContextValid, trace } from "@opentelemetry/api";
 import pino, { type DestinationStream, type Logger } from "pino";
 import { getCorrelationContext } from "./context.server";
 import { getObservabilityConfig, type LogLevel } from "./observability.config";
+import { sanitizeSensitiveText } from "./sanitize";
 
 export const REDACT_PATHS = [
   "password",
@@ -95,6 +96,28 @@ function readCorrelationMixin(): Record<string, string> {
   return fields;
 }
 
+function serializeSanitizedError(err: unknown): unknown {
+  if (typeof err === "string") {
+    return sanitizeSensitiveText(err);
+  }
+  const serialized = pino.stdSerializers.err(err as Error) as unknown;
+  if (!serialized || typeof serialized !== "object") {
+    return serialized;
+  }
+
+  const record = { ...(serialized as Record<string, unknown>) };
+  if (typeof record.message === "string") {
+    record.message = sanitizeSensitiveText(record.message);
+  }
+  if (typeof record.stack === "string") {
+    record.stack = sanitizeSensitiveText(record.stack);
+  }
+  if (record.cause && typeof record.cause === "object") {
+    record.cause = serializeSanitizedError(record.cause);
+  }
+  return record;
+}
+
 /**
  * Creates a Pino structured JSON logger with automatic CorrelationContext,
  * OpenTelemetry trace/span injection, and secret/PII redaction.
@@ -112,6 +135,9 @@ export function createServerLogger(
     timestamp: pino.stdTimeFunctions.isoTime,
     formatters: {
       level: (label) => ({ level: label }),
+    },
+    serializers: {
+      err: serializeSanitizedError,
     },
     redact: {
       paths: [...REDACT_PATHS],

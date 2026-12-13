@@ -102,4 +102,27 @@ describe("client-error-rate-limit.server", () => {
     ).toBe("192.0.2.9");
     expect(extractClientIp(new Headers())).toBe("unknown");
   });
+
+  it("evicts oldest tracked IP once MAX_TRACKED_KEYS (10_000) is reached", () => {
+    const now = 1_700_000_000_000;
+    for (let i = 0; i < 20; i += 1) {
+      checkClientErrorRateLimit("10.0.0.1", { now });
+    }
+    expect(checkClientErrorRateLimit("10.0.0.1", { now }).allowed).toBe(false);
+
+    for (let i = 1; i < 10_000; i += 1) {
+      checkClientErrorRateLimit(
+        `10.0.${Math.floor(i / 256)}.${(i % 256) + 2}`,
+        {
+          now,
+        },
+      );
+    }
+
+    // Adding the 10_001st distinct IP evicts the oldest key ("10.0.0.1").
+    expect(checkClientErrorRateLimit("198.51.100.250", { now }).allowed).toBe(
+      true,
+    );
+    expect(checkClientErrorRateLimit("10.0.0.1", { now }).allowed).toBe(true);
+  });
 });

@@ -17,6 +17,10 @@ vi.mock("@/lib/resend", () => ({
   },
 }));
 
+import {
+  getCorrelationContext,
+  type CorrelationContext,
+} from "@/lib/observability/context.server";
 import { logger } from "@/lib/observability/logger.server";
 import { POST } from "./route";
 
@@ -89,6 +93,14 @@ describe("POST /api/emails/send", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("RESEND_FROM_EMAIL", "Support <support@notebookai.test>");
     const infoSpy = vi.spyOn(logger, "info");
+    let observedContext: CorrelationContext | undefined;
+    mockEmailsSend.mockImplementationOnce(async () => {
+      observedContext = { ...getCorrelationContext() };
+      return {
+        data: { id: "email_123" },
+        error: null,
+      };
+    });
     mockGetCurrentSession.mockResolvedValue({
       user: { id: "usr_1", email: "ada@example.com" },
       session: { id: "ses_1" },
@@ -107,6 +119,7 @@ describe("POST /api/emails/send", () => {
     );
 
     expect(response.status).toBe(200);
+    expect(observedContext?.userId).toBe("usr_1");
     expect(response.headers.get("x-request-id")).toBeTruthy();
     expect(mockEmailsSend).toHaveBeenCalledWith({
       from: "Support <support@notebookai.test>",

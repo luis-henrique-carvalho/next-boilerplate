@@ -151,7 +151,6 @@ pnpm obs:down
 | `OBSERVABILITY_PROVIDER`                | Optional     | Server telemetry mode: `none` (default), `otel`, or `sentry`                                                        |
 | `NEXT_PUBLIC_OBSERVABILITY_PROVIDER`    | Optional     | Client telemetry mode: `none` (default), `otel`, or `sentry`                                                        |
 | `LOG_LEVEL`                             | Optional     | Server Pino log level (`info` default; `silent` in `NODE_ENV=test`)                                                 |
-| `SLOW_QUERY_THRESHOLD_MS`               | Optional     | Threshold in ms for logging slow Drizzle queries (default `200`)                                                    |
 | `OTEL_SERVICE_NAME`                     | OTel         | OpenTelemetry service name (default `notebookai`)                                                                   |
 | `OTEL_EXPORTER_OTLP_ENDPOINT`           | OTel         | OTLP HTTP/gRPC collector endpoint (e.g. `http://localhost:4318`)                                                    |
 | `OTEL_EXPORTER_OTLP_HEADERS`            | OTel         | Comma-separated OTLP auth headers for production vendors                                                            |
@@ -236,7 +235,7 @@ Inngest functions are served at `/api/inngest` and can be triggered from authent
 
 - **Automatic Pino Redaction:** `src/lib/observability/logger.server.ts` strips `password`, `token`, `secret`, `apiKey`, `api_key`, `accessToken`, `refreshToken`, `clientSecret`, `authorization`, `cookie`, `setCookie`, `url`, `stripe-signature`, `set-cookie`, and `x-api-key` (at top-level, wildcard nested, and request header paths), replacing values with `[REDACTED]`.
 - **Production Email Masking:** `maskEmail` masks email local-parts when `NODE_ENV=production` while preserving the domain for troubleshooting.
-- **No Sensitive Payloads:** Auth verification/reset token URLs, AI provider API keys, and AI prompt/response text are never logged, and slow Drizzle query logs (`SLOW_QUERY_THRESHOLD_MS`, default `200` ms) omit query parameters in production.
+- **No Sensitive Payloads:** Auth verification/reset token URLs, AI provider API keys, and AI prompt/response text are never logged.
 
 ## Internationalization (i18n)
 

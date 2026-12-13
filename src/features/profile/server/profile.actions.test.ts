@@ -49,6 +49,10 @@ vi.mock("@/db", async () => {
   };
 });
 
+import {
+  getCorrelationContext,
+  type CorrelationContext,
+} from "@/lib/observability/context.server";
 import { logger } from "@/lib/observability/logger.server";
 import {
   createPresignedUploadAction,
@@ -149,6 +153,11 @@ describe("profile.actions", () => {
     mockGetCurrentSession.mockResolvedValueOnce({
       user: { id: "usr_1", name: "Ada", email: "ada@example.com", image: null },
     });
+    let observedContext: CorrelationContext | undefined;
+    mockCreatePresignedUploadUrl.mockImplementationOnce(async () => {
+      observedContext = getCorrelationContext();
+      return "https://signed.example.com/upload";
+    });
 
     const result = await createPresignedUploadAction({
       folder: "exports",
@@ -156,6 +165,11 @@ describe("profile.actions", () => {
       contentType: "application/pdf",
     });
 
+    expect(observedContext?.requestId).toBeTruthy();
+    expect(observedContext).toMatchObject({
+      userId: "usr_1",
+      source: "profile-action",
+    });
     expect(result).toEqual({
       ok: true,
       key: "users/usr_1/exports/notes.pdf",

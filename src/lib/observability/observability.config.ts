@@ -9,7 +9,6 @@ export interface ObservabilityServerConfig {
   serviceName: string;
   sentryDsn: string | undefined;
   sentryTracesSampleRate: number;
-  slowQueryThresholdMs: number;
   isTest: boolean;
   isProduction: boolean;
 }
@@ -66,17 +65,6 @@ function parseSampleRate(
   return Math.min(1, Math.max(0, parsed));
 }
 
-function parsePositiveInt(raw: string | undefined, fallback: number): number {
-  if (!raw?.trim()) {
-    return fallback;
-  }
-  const parsed = Number.parseInt(raw, 10);
-  if (!Number.isFinite(parsed) || parsed <= 0) {
-    return fallback;
-  }
-  return parsed;
-}
-
 /**
  * Resolves server-side observability configuration from environment variables with zero-config defaults.
  */
@@ -97,7 +85,6 @@ export function getObservabilityConfig(
         env.NEXT_PUBLIC_SENTRY_TRACES_SAMPLE_RATE,
       isProduction,
     ),
-    slowQueryThresholdMs: parsePositiveInt(env.SLOW_QUERY_THRESHOLD_MS, 200),
     isTest,
     isProduction,
   };

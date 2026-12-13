@@ -1,3 +1,4 @@
+import { SpanStatusCode, trace, type Span } from "@opentelemetry/api";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
@@ -110,7 +111,7 @@ describe("instrumentation", () => {
     });
   });
 
-  it("avoids Node-only error-reporter import in edge runtime", async () => {
+  it("avoids Node-only error-reporter import and sanitizes headers in edge sentry mode", async () => {
     process.env.NEXT_RUNTIME = "edge";
     process.env.OBSERVABILITY_PROVIDER = "sentry";
     const err = new Error("Proxy edge failure");
@@ -120,7 +121,13 @@ describe("instrumentation", () => {
       {
         path: "/en/dashboard",
         method: "GET",
-        headers: {},
+        headers: {
+          "x-request-id": "req-edge-1",
+          authorization: "Bearer edge-secret",
+          cookie: "session=secret",
+          "stripe-signature": "t=1,v1=sig",
+          "x-api-key": "sk_edge",
+        },
       },
       {
         routerKind: "App Router",
@@ -132,6 +139,84 @@ describe("instrumentation", () => {
     );
 
     expect(mockReportServerError).not.toHaveBeenCalled();
-    expect(mockSentryCaptureRequestError).toHaveBeenCalledTimes(1);
+    expect(mockSentryCaptureRequestError).toHaveBeenCalledWith(
+      err,
+      {
+        path: "/en/dashboard",
+        method: "GET",
+        headers: {
+          "x-request-id": "req-edge-1",
+        },
+      },
+      expect.objectContaining({
+        routePath: "/proxy",
+        routeType: "proxy",
+      }),
+    );
+  });
+
+  it("records on active OTel span and emits structured JSON console.error in edge otel mode", async () => {
+    process.env.NEXT_RUNTIME = "edge";
+    process.env.OBSERVABILITY_PROVIDER = "otel";
+    process.env.OTEL_SERVICE_NAME = "notebookai-edge";
+
+    const fakeSpan = {
+      recordException: vi.fn(),
+      setStatus: vi.fn(),
+    } as unknown as Span;
+    const spanSpy = vi.spyOn(trace, "getActiveSpan").mockReturnValue(fakeSpan);
+    const consoleErrorSpy = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+
+    const err = new Error(
+      "Edge proxy failed with Bearer edge-jwt-secret and postgresql://user:pass@db/app",
+    );
+
+    try {
+      await onRequestError(
+        err,
+        {
+          path: "/en/dashboard",
+          method: "GET",
+          headers: { "x-request-id": "req-edge-otel-1" },
+        },
+        {
+          routerKind: "App Router",
+          routePath: "/proxy",
+          routeType: "proxy",
+          renderSource: "server-rendering",
+          revalidateReason: undefined,
+        },
+      );
+    } finally {
+      spanSpy.mockRestore();
+    }
+
+    expect(mockReportServerError).not.toHaveBeenCalled();
+    expect(fakeSpan.recordException).toHaveBeenCalledWith(err);
+    expect(fakeSpan.setStatus).toHaveBeenCalledWith({
+      code: SpanStatusCode.ERROR,
+      message: expect.not.stringContaining("edge-jwt-secret"),
+    });
+    expect(consoleErrorSpy).toHaveBeenCalledTimes(1);
+    const loggedJson = JSON.parse(
+      String(consoleErrorSpy.mock.calls[0]?.[0]),
+    ) as Record<string, unknown>;
+    expect(loggedJson).toMatchObject({
+      level: "error",
+      service: "notebookai-edge",
+      runtime: "edge",
+      source: "next-instrumentation",
+      path: "/en/dashboard",
+      method: "GET",
+      routePath: "/proxy",
+      routeType: "proxy",
+      requestId: "req-edge-otel-1",
+      errorName: "Error",
+    });
+    expect(String(loggedJson.errorMessage)).not.toContain("edge-jwt-secret");
+    expect(String(loggedJson.errorMessage)).not.toContain("user:pass");
+    consoleErrorSpy.mockRestore();
   });
 });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { sanitizeSensitiveText } from "./sanitize";
 
 export const CLIENT_ERROR_LIMITS = {
   maxNameLength: 120,
@@ -65,10 +66,6 @@ export const clientErrorReportSchema = z
 
 export type ClientErrorReport = z.infer<typeof clientErrorReportSchema>;
 
-const BEARER_TOKEN_PATTERN = /\bBearer\s+[A-Za-z0-9._~+/=-]+/gi;
-const SENSITIVE_QUERY_PARAM_PATTERN =
-  /([?&](?:token|secret|password|passwd|code|api_key|apiKey|access_token|accessToken|refresh_token|refreshToken|session_id|signature)=)[^&\s#]+/gi;
-
 /**
  * Strips origins, query parameters, and hash fragments from a URL/path and enforces route length limits.
  */
@@ -94,15 +91,13 @@ export function sanitizeRoute(rawRoute: string | undefined): string {
 }
 
 /**
- * Redacts obvious Bearer tokens and sensitive query parameters before truncating client error text.
+ * Redacts credentials, Bearer tokens, and sensitive query parameters before truncating client error text.
  */
 export function sanitizeClientErrorText(
   rawText: string,
   maxLength: number,
 ): string {
-  const redacted = rawText
-    .replace(BEARER_TOKEN_PATTERN, "Bearer [REDACTED]")
-    .replace(SENSITIVE_QUERY_PARAM_PATTERN, "$1[REDACTED]");
+  const redacted = sanitizeSensitiveText(rawText);
   if (redacted.length <= maxLength) {
     return redacted;
   }

@@ -1,14 +1,23 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
+const mockHeaders = vi.fn();
+vi.mock("next/headers", () => ({
+  headers: () => mockHeaders(),
+}));
+
 import {
   getCorrelationContext,
+  runServerActionWithCorrelation,
   runWithCorrelationContext,
   updateCorrelationContext,
 } from "./context.server";
 
 describe("context.server", () => {
+  afterEach(() => {
+    vi.clearAllMocks();
+  });
   it("returns undefined outside of any correlation scope", () => {
     expect(getCorrelationContext()).toBeUndefined();
   });
@@ -68,6 +77,61 @@ describe("context.server", () => {
         requestId: "req-update",
         userId: "usr-42",
         locale: "en",
+      });
+    });
+  });
+
+  describe("runServerActionWithCorrelation", () => {
+    it("reuses active parent correlation requestId and source without calling headers()", async () => {
+      const observed = await runWithCorrelationContext(
+        { requestId: "req-parent", source: "rsc" },
+        () =>
+          runServerActionWithCorrelation("usr-1", "billing-action", async () =>
+            getCorrelationContext(),
+          ),
+      );
+
+      expect(observed).toEqual({
+        requestId: "req-parent",
+        userId: "usr-1",
+        source: "rsc",
+      });
+      expect(mockHeaders).not.toHaveBeenCalled();
+    });
+
+    it("reads x-request-id from next/headers when no parent context exists", async () => {
+      mockHeaders.mockResolvedValueOnce(
+        new Headers({ "x-request-id": "req-from-header" }),
+      );
+
+      const observed = await runServerActionWithCorrelation(
+        "usr-2",
+        "profile-action",
+        async () => getCorrelationContext(),
+      );
+
+      expect(observed).toEqual({
+        requestId: "req-from-header",
+        userId: "usr-2",
+        source: "profile-action",
+      });
+    });
+
+    it("falls back to a generated UUID when next/headers throws outside request scope", async () => {
+      mockHeaders.mockRejectedValueOnce(
+        new Error("headers was called outside a request scope"),
+      );
+
+      const observed = await runServerActionWithCorrelation(
+        "usr-3",
+        "server-action",
+        async () => getCorrelationContext(),
+      );
+
+      expect(observed?.requestId).toBeTruthy();
+      expect(observed).toMatchObject({
+        userId: "usr-3",
+        source: "server-action",
       });
     });
   });

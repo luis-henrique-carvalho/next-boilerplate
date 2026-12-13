@@ -2,14 +2,9 @@ import "server-only";
 import { SpanStatusCode, trace } from "@opentelemetry/api";
 import { logger } from "./logger.server";
 import { getObservabilityConfig } from "./observability.config";
+import { sanitizeHeaders } from "./sanitize";
 
-const SENSITIVE_HEADER_KEYS = new Set([
-  "authorization",
-  "cookie",
-  "set-cookie",
-  "stripe-signature",
-  "x-api-key",
-]);
+const reportedErrors = new WeakSet<object>();
 
 export interface ServerErrorMetadata {
   source?: string;
@@ -40,21 +35,6 @@ function normalizeError(error: unknown): {
       ? error.digest
       : undefined;
   return { err, digest };
-}
-
-function sanitizeHeaders(
-  headers: Record<string, string | string[] | undefined> | undefined,
-): Record<string, string | string[] | undefined> {
-  if (!headers) {
-    return {};
-  }
-  const safe: Record<string, string | string[] | undefined> = {};
-  for (const [key, value] of Object.entries(headers)) {
-    if (!SENSITIVE_HEADER_KEYS.has(key.toLowerCase())) {
-      safe[key] = value;
-    }
-  }
-  return safe;
 }
 
 async function forwardToSentry(
@@ -102,6 +82,13 @@ export async function reportServerError(
   metadata: ServerErrorMetadata = {},
 ): Promise<void> {
   try {
+    if (typeof error === "object" && error !== null) {
+      if (reportedErrors.has(error)) {
+        return;
+      }
+      reportedErrors.add(error);
+    }
+
     const { err, digest } = normalizeError(error);
     const resolvedDigest = metadata.digest ?? digest;
 

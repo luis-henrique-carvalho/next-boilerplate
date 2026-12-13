@@ -28,6 +28,10 @@ vi.mock("@/features/billing/server/billing.server", async () => {
   };
 });
 
+import {
+  getCorrelationContext,
+  type CorrelationContext,
+} from "@/lib/observability/context.server";
 import { logger } from "@/lib/observability/logger.server";
 import {
   createCheckoutAction,
@@ -70,14 +74,23 @@ describe("billing.actions", () => {
       user: { id: "usr_1", email: "ada@example.com", name: "Ada" },
     });
     mockGetLocale.mockResolvedValueOnce("pt-BR");
-    mockCreateCheckoutSessionForUser.mockResolvedValueOnce({
-      url: "https://checkout.stripe.com/c/pay/cs_test_123",
-      sessionId: "cs_test_123",
+    let observedContext: CorrelationContext | undefined;
+    mockCreateCheckoutSessionForUser.mockImplementationOnce(async () => {
+      observedContext = getCorrelationContext();
+      return {
+        url: "https://checkout.stripe.com/c/pay/cs_test_123",
+        sessionId: "cs_test_123",
+      };
     });
 
     await expect(createCheckoutAction({ interval: "year" })).resolves.toEqual({
       ok: true,
       url: "https://checkout.stripe.com/c/pay/cs_test_123",
+    });
+    expect(observedContext?.requestId).toBeTruthy();
+    expect(observedContext).toMatchObject({
+      userId: "usr_1",
+      source: "billing-action",
     });
     expect(mockCreateCheckoutSessionForUser).toHaveBeenCalledWith({
       userId: "usr_1",

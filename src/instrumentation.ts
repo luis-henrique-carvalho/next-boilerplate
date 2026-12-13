@@ -1,5 +1,9 @@
 import type { Instrumentation } from "next";
 import { getObservabilityConfig } from "@/lib/observability/observability.config";
+import {
+  sanitizeHeaders,
+  sanitizeSensitiveText,
+} from "@/lib/observability/sanitize";
 
 function extractHeaderValue(
   value: string | string[] | undefined,
@@ -40,6 +44,53 @@ export async function register(): Promise<void> {
   }
 }
 
+async function handleEdgeRequestError(
+  err: unknown,
+  request: Parameters<Instrumentation.onRequestError>[1],
+  context: Parameters<Instrumentation.onRequestError>[2],
+): Promise<void> {
+  const config = getObservabilityConfig();
+  if (config.provider === "sentry") {
+    const Sentry = await import("@sentry/nextjs");
+    Sentry.captureRequestError(
+      err,
+      { ...request, headers: sanitizeHeaders(request.headers) },
+      context,
+    );
+    return;
+  }
+
+  if (config.provider === "otel") {
+    const { SpanStatusCode, trace } = await import("@opentelemetry/api");
+    const errorObj = err instanceof Error ? err : new Error(String(err));
+    const safeMessage = sanitizeSensitiveText(errorObj.message);
+    const activeSpan = trace.getActiveSpan();
+    if (activeSpan) {
+      activeSpan.recordException(errorObj);
+      activeSpan.setStatus({
+        code: SpanStatusCode.ERROR,
+        message: safeMessage,
+      });
+    }
+    console.error(
+      JSON.stringify({
+        level: "error",
+        service: config.serviceName,
+        runtime: "edge",
+        source: "next-instrumentation",
+        path: request.path,
+        method: request.method,
+        routerKind: context.routerKind,
+        routePath: context.routePath,
+        routeType: context.routeType,
+        requestId: extractHeaderValue(request.headers["x-request-id"]),
+        errorName: errorObj.name,
+        errorMessage: safeMessage,
+      }),
+    );
+  }
+}
+
 /**
  * Next.js 16 centralized server error hook capturing render, route, action, and proxy errors.
  */
@@ -49,11 +100,7 @@ export const onRequestError: Instrumentation.onRequestError = async (
   context,
 ) => {
   if (process.env.NEXT_RUNTIME === "edge") {
-    const config = getObservabilityConfig();
-    if (config.provider === "sentry") {
-      const Sentry = await import("@sentry/nextjs");
-      Sentry.captureRequestError(err, request, context);
-    }
+    await handleEdgeRequestError(err, request, context);
     return;
   }
 

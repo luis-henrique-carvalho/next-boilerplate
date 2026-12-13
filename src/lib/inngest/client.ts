@@ -62,8 +62,7 @@ function attachCorrelationToPayload(
 }
 
 /**
- * Propagates active CorrelationContext and OpenTelemetry traceId into outgoing
- * Inngest events and surfaces extracted correlation metadata on incoming runs.
+ * Propagates active CorrelationContext and OpenTelemetry traceId into outgoing Inngest events.
  */
 export const inngestCorrelationMiddleware = new InngestMiddleware({
   name: "NotebookAi: CorrelationContext",
@@ -80,16 +79,6 @@ export const inngestCorrelationMiddleware = new InngestMiddleware({
               payloads: payloads.map((payload) =>
                 attachCorrelationToPayload(payload, outgoing),
               ),
-            };
-          },
-        };
-      },
-      onFunctionRun({ ctx }) {
-        const correlation = extractCorrelationFromEventData(ctx.event.data);
-        return {
-          transformInput() {
-            return {
-              ctx: { correlation },
             };
           },
         };
