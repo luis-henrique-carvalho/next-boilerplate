@@ -85,7 +85,7 @@ test.describe("Auth & i18n end-to-end journeys", () => {
 
     await page.goto("/pt-BR/sign-in");
     await expect(
-      page.getByText("Entrar no NotebookAi", { exact: true }),
+      page.getByText("Entrar no Next-Boilerplate", { exact: true }),
     ).toBeVisible();
 
     await page.getByRole("combobox", { name: "Idioma" }).click();
@@ -93,7 +93,7 @@ test.describe("Auth & i18n end-to-end journeys", () => {
 
     await expect(page).toHaveURL(/\/en\/sign-in$/);
     await expect(
-      page.getByText("Sign in to NotebookAi", { exact: true }),
+      page.getByText("Sign in to Next-Boilerplate", { exact: true }),
     ).toBeVisible();
   });
 
@@ -106,7 +106,7 @@ test.describe("Auth & i18n end-to-end journeys", () => {
       /\/en\/sign-in\?callbackUrl=%2Fen%2Fdashboard/,
     );
     await expect(
-      page.getByText("Sign in to NotebookAi", { exact: true }),
+      page.getByText("Sign in to Next-Boilerplate", { exact: true }),
     ).toBeVisible();
   });
 

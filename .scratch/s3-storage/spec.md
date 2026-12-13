@@ -4,7 +4,7 @@ Status: ready-for-agent
 
 ## Problem Statement
 
-Boilerplate SaaS applications routinely need binary file storage (user avatars, document exports, assets), plus a local S3 emulator that works offline without AWS credentials. Currently `NotebookAi` has no S3 storage client, no local S3 container in `docker-compose.yml`, no binary validation helpers, and `/[locale]/profile` only accepts an external HTTP URL for user avatars.
+Boilerplate SaaS applications routinely need binary file storage (user avatars, document exports, assets), plus a local S3 emulator that works offline without AWS credentials. Currently `Next-Boilerplate` has no S3 storage client, no local S3 container in `docker-compose.yml`, no binary validation helpers, and `/[locale]/profile` only accepts an external HTTP URL for user avatars.
 
 ## Solution
 
@@ -19,7 +19,7 @@ Adopt a clean, reusable S3-compatible storage module modeled after the proven pa
 ## Implementation Decisions
 
 - **Local Development Emulator (`docker-compose.yml` & `.env.example`)**:
-  - Add `s3` service using `ghcr.io/versity/versitygw:v1.8.0` (POSIX backend, API port `9000` mapped to `${S3_API_PORT:-9010}`, WebUI port `9001` mapped to `${S3_UI_PORT:-9011}`, `/health` check, `VGW_CORS_ALLOW_ORIGIN: "*"`, auto-creating `${S3_BUCKET:-notebookai}`).
+  - Add `s3` service using `ghcr.io/versity/versitygw:v1.8.0` (POSIX backend, API port `9000` mapped to `${S3_API_PORT:-9010}`, WebUI port `9001` mapped to `${S3_UI_PORT:-9011}`, `/health` check, `VGW_CORS_ALLOW_ORIGIN: "*"`, auto-creating `${S3_BUCKET:-next-boilerplate}`).
   - Add optional S3 env vars to `.env.example`: `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_FORCE_PATH_STYLE`.
   - Keep `docker-compose.test.yml` PostgreSQL-only (`tmpfs`) so Vitest/Playwright suites remain fast and conflict-free; test S3 boundaries via unit/integration mocks and HTTP boundary tests.
 - **Generic Storage Infrastructure (`src/lib/storage/`)**:

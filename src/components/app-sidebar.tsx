@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { SessionUser } from "@/lib/auth/session.types";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 interface AppSidebarProps extends ComponentProps<typeof Sidebar> {
   user: SessionUser;
@@ -79,7 +80,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
                 <BookOpenIcon className="size-4" aria-hidden="true" />
               </div>
               <span className="text-base font-semibold">
-                {tCommon("brandName")}
+                {tCommon("brandName", { appName: getAppConfig().name })}
               </span>
             </SidebarMenuButton>
           </SidebarMenuItem>

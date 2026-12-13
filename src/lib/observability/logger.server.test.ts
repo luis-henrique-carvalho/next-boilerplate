@@ -40,7 +40,7 @@ describe("logger.server", () => {
     const testLogger = createServerLogger({
       level: "info",
       destination: stream,
-      serviceName: "notebookai-test",
+      serviceName: "next-boilerplate-test",
     });
 
     const spanContext = {
@@ -72,7 +72,7 @@ describe("logger.server", () => {
     const [entry] = entries();
     expect(entry).toMatchObject({
       level: "info",
-      service: "notebookai-test",
+      service: "next-boilerplate-test",
       requestId: "req-abc",
       userId: "usr-99",
       locale: "pt-BR",

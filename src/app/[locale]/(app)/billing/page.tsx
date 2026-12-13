@@ -8,6 +8,7 @@ import { BillingPlanCards } from "@/features/billing/components/billing-plan-car
 import { getUserEntitlement } from "@/features/billing/server/billing-queries.server";
 import { resolveAppLocale, routing } from "@/i18n/routing";
 import { requireAuthenticatedSession } from "@/lib/auth/session.server";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 /**
  * Resolves localized metadata for the protected billing route.
@@ -24,7 +25,7 @@ export async function generateMetadata({
   });
 
   return {
-    title: t("title"),
+    title: t("title", { appName: getAppConfig().name }),
     description: t("description"),
   };
 }

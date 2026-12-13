@@ -4,7 +4,7 @@ Status: ready-for-agent
 
 ## Problem Statement
 
-NotebookAi currently ships only starter landing markup and stubbed auth/database scaffolding (`users`/`posts` tables, an incomplete `betterAuth` instance without database adapter or providers, hardcoded `<html lang="en">`, and empty `(auth)` / `(app)` route groups). Users cannot sign up, sign in with email/password or Google, verify their email address, reset forgotten passwords, access a protected dashboard, or use the application in both English (`en`) and Brazilian Portuguese (`pt-BR`).
+Next-Boilerplate currently ships only starter landing markup and stubbed auth/database scaffolding (`users`/`posts` tables, an incomplete `betterAuth` instance without database adapter or providers, hardcoded `<html lang="en">`, and empty `(auth)` / `(app)` route groups). Users cannot sign up, sign in with email/password or Google, verify their email address, reset forgotten passwords, access a protected dashboard, or use the application in both English (`en`) and Brazilian Portuguese (`pt-BR`).
 
 ## Solution
 

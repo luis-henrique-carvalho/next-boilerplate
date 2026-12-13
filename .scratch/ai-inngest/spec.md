@@ -4,7 +4,7 @@ Status: ready-for-agent
 
 ## Problem Statement
 
-Modern SaaS boilerplates frequently serve AI-powered features, yet long-running LLM requests inside standard Next.js serverless routes suffer from HTTP timeouts, fragile retry logic on `429`/provider errors, and zero step-level observability. `NotebookAi` already includes `inngest` (`^3.31.0` resolved to `3.54.2`) which provides native `step.ai.infer()` and `step.ai.models.*`, but no AI configuration, typed inference workflow, or authenticated trigger endpoint is implemented.
+Modern SaaS boilerplates frequently serve AI-powered features, yet long-running LLM requests inside standard Next.js serverless routes suffer from HTTP timeouts, fragile retry logic on `429`/provider errors, and zero step-level observability. `Next-Boilerplate` already includes `inngest` (`^3.31.0` resolved to `3.54.2`) which provides native `step.ai.infer()` and `step.ai.models.*`, but no AI configuration, typed inference workflow, or authenticated trigger endpoint is implemented.
 
 ## Solution
 

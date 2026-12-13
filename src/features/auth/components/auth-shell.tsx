@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "@/components/shared/locale-switcher";
 import { Separator } from "@/components/ui/separator";
 import { Link } from "@/i18n/navigation";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 interface AuthShellProps {
   children: ReactNode;
@@ -26,7 +27,9 @@ export async function AuthShell({ children }: AuthShellProps) {
             <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
               <BookOpenIcon className="size-4" aria-hidden="true" />
             </span>
-            <span>{tCommon("brandName")}</span>
+            <span>
+              {tCommon("brandName", { appName: getAppConfig().name })}
+            </span>
           </Link>
           <LocaleSwitcher />
         </div>

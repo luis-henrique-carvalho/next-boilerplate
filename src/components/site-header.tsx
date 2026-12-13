@@ -9,6 +9,7 @@ import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Typography } from "@/components/ui/typography";
 import { SignOutButton } from "@/features/dashboard/components/sign-out-button";
 import { usePathname } from "@/i18n/navigation";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 const ROUTE_NAV_KEYS: Record<string, "dashboard" | "home" | "profile"> = {
   "/": "home",
@@ -47,7 +48,8 @@ export function SiteHeader({ title, actions }: SiteHeaderProps) {
     title ??
     (routeKey
       ? tNav(routeKey)
-      : formatRouteSegment(pathname) || tCommon("brandName"));
+      : formatRouteSegment(pathname) ||
+        tCommon("brandName", { appName: getAppConfig().name }));
 
   return (
     <header className="flex h-(--header-height) shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">

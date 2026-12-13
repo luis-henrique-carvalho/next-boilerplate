@@ -3,10 +3,10 @@ import { z } from "zod";
 import { withObservability } from "@/lib/observability/api-route.server";
 import { updateCorrelationContext } from "@/lib/observability/context.server";
 import { logger, maskEmail } from "@/lib/observability/logger.server";
+import { escapeEmailHtml, getEmailSender } from "@/lib/email/transport.server";
 import { resend } from "@/lib/email/resend";
 import { getCurrentSession } from "@/lib/auth/session.server";
-
-const DEFAULT_FROM_EMAIL = "NotebookAi <onboarding@resend.dev>";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 const sendEmailSchema = z.object({
   to: z.union([
@@ -52,12 +52,13 @@ async function handlePost(req: Request) {
 
   const maskedTo = maskRecipients(parsed.data.to);
   try {
-    const from = process.env.RESEND_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
+    const from = getEmailSender();
+    const appName = escapeEmailHtml(getAppConfig().name);
     const data = await resend.emails.send({
       from,
       to: parsed.data.to,
       subject: parsed.data.subject,
-      html: parsed.data.html || "<p>Hello from NotebookAi!</p>",
+      html: parsed.data.html || `<p>Hello from ${appName}!</p>`,
     });
 
     if (data.error) {

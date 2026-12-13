@@ -31,6 +31,7 @@ import {
 } from "@/features/auth/auth.schemas";
 import { Link, useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth/auth-client";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 interface ResetPasswordFormProps {
   token?: string;
@@ -50,6 +51,7 @@ export function ResetPasswordForm({
   const tErrors = useTranslations("Auth.errors");
 
   const [formError, setFormError] = useState<string | null>(null);
+  const appName = getAppConfig().name;
 
   const resolver = useMemo(
     () => zodResolver(createResetPasswordSchema((key) => tValidation(key))),
@@ -104,7 +106,7 @@ export function ResetPasswordForm({
       <Card>
         <CardHeader className="text-center">
           <CardTitle className="text-xl">{t("title")}</CardTitle>
-          <CardDescription>{t("description")}</CardDescription>
+          <CardDescription>{t("description", { appName })}</CardDescription>
         </CardHeader>
 
         <CardContent className="flex flex-col gap-4">
@@ -139,7 +141,7 @@ export function ResetPasswordForm({
     <Card>
       <CardHeader className="text-center">
         <CardTitle className="text-xl">{t("title")}</CardTitle>
-        <CardDescription>{t("description")}</CardDescription>
+        <CardDescription>{t("description", { appName })}</CardDescription>
       </CardHeader>
 
       <CardContent>

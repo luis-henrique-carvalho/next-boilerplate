@@ -1,6 +1,6 @@
 # 0001: Dual-Provider Observability via Exclusive Mode Selection
 
-NotebookAi ships as a boilerplate and needs production-grade structured logging, distributed tracing, and error reporting supporting both open-source stacks (OpenTelemetry + Pino + Grafana LGTM) and Sentry without requiring credentials to boot or run tests. We chose an exclusive `OBSERVABILITY_PROVIDER` mode (`none | otel | sentry`, defaulting to `none`) paired with a conditional `withSentryConfig` build wrapper and a dedicated `withObservability` API route wrapper alongside Next.js 16 `proxy.ts`.
+Next-Boilerplate ships as a boilerplate and needs production-grade structured logging, distributed tracing, and error reporting supporting both open-source stacks (OpenTelemetry + Pino + Grafana LGTM) and Sentry without requiring credentials to boot or run tests. We chose an exclusive `OBSERVABILITY_PROVIDER` mode (`none | otel | sentry`, defaulting to `none`) paired with a conditional `withSentryConfig` build wrapper and a dedicated `withObservability` API route wrapper alongside Next.js 16 `proxy.ts`.
 
 ## Considered Options
 

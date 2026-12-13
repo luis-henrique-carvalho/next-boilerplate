@@ -4,7 +4,7 @@ Status: ready-for-agent
 
 ## Problem Statement
 
-Before cloning `NotebookAi` as a production-ready SaaS boilerplate, several operational and launch essentials are missing:
+Before cloning `Next-Boilerplate` as a production-ready SaaS boilerplate, several operational and launch essentials are missing:
 1. Error boundaries (`error.tsx`, `global-error.tsx`) do not exist, so unhandled runtime errors fall back to Next.js's bare default error screen.
 2. Public legal pages (`/[locale]/terms` and `/[locale]/privacy`) do not exist, even though Google OAuth verification and Stripe Checkout require live Terms of Service and Privacy Policy URLs.
 3. SEO fundamentals (`src/app/robots.ts`, `src/app/sitemap.ts`, OpenGraph/Twitter metadata) are absent.

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { resolveAppLocale, type AppLocale } from "@/i18n/routing";
+import { getAppConfig } from "@/lib/shared/app-config";
 import {
   renderEmailLayout,
   sendTransactionalEmail,
@@ -17,27 +18,28 @@ interface WelcomeCopy {
   footer: string;
 }
 
-const WELCOME_COPY: Record<AppLocale, WelcomeCopy> = {
-  en: {
-    fallbackRecipient: "there",
-    subject: "Welcome to NotebookAi",
-    heading: "Your NotebookAi workspace is ready",
-    greeting: (name) => `Hi ${name},`,
-    body: "Your account is verified and ready to use. Open your dashboard to explore your workspace, manage preferences, and start building.",
-    ctaLabel: "Open dashboard",
-    footer:
-      "You are receiving this email because you created a NotebookAi account.",
-  },
-  "pt-BR": {
-    fallbackRecipient: "por aí",
-    subject: "Boas-vindas ao NotebookAi",
-    heading: "Seu espaço no NotebookAi está pronto",
-    greeting: (name) => `Olá, ${name},`,
-    body: "Sua conta foi verificada e está pronta para uso. Acesse seu painel para explorar seu espaço de trabalho, ajustar preferências e começar.",
-    ctaLabel: "Abrir painel",
-    footer: "Você recebeu este e-mail porque criou uma conta no NotebookAi.",
-  },
-};
+function buildWelcomeCopy(appName: string): Record<AppLocale, WelcomeCopy> {
+  return {
+    en: {
+      fallbackRecipient: "there",
+      subject: `Welcome to ${appName}`,
+      heading: `Your ${appName} workspace is ready`,
+      greeting: (name) => `Hi ${name},`,
+      body: "Your account is verified and ready to use. Open your dashboard to explore your workspace, manage preferences, and start building.",
+      ctaLabel: "Open dashboard",
+      footer: `You are receiving this email because you created a ${appName} account.`,
+    },
+    "pt-BR": {
+      fallbackRecipient: "por aí",
+      subject: `Boas-vindas ao ${appName}`,
+      heading: `Seu espaço no ${appName} está pronto`,
+      greeting: (name) => `Olá, ${name},`,
+      body: "Sua conta foi verificada e está pronta para uso. Acesse seu painel para explorar seu espaço de trabalho, ajustar preferências e começar.",
+      ctaLabel: "Abrir painel",
+      footer: `Você recebeu este e-mail porque criou uma conta no ${appName}.`,
+    },
+  };
+}
 
 function resolveDashboardUrl(locale: AppLocale): string {
   const baseUrl =
@@ -57,7 +59,7 @@ export function buildWelcomeEmail(params: {
   dashboardUrl?: string;
 }): { subject: string; html: string; text: string } {
   const resolvedLocale = resolveAppLocale(params.locale);
-  const copy = WELCOME_COPY[resolvedLocale];
+  const copy = buildWelcomeCopy(getAppConfig().name)[resolvedLocale];
   const displayName = params.name.trim() || copy.fallbackRecipient;
   const dashboardUrl =
     params.dashboardUrl ?? resolveDashboardUrl(resolvedLocale);

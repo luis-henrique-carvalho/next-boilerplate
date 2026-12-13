@@ -30,7 +30,7 @@ describe("observability.config", () => {
       expect(config).toEqual({
         provider: "none",
         logLevel: "silent",
-        serviceName: "notebookai",
+        serviceName: "next-boilerplate",
         sentryDsn: undefined,
         sentryTracesSampleRate: 1,
         isTest: true,
@@ -43,7 +43,7 @@ describe("observability.config", () => {
         NODE_ENV: "production",
         OBSERVABILITY_PROVIDER: "sentry",
         LOG_LEVEL: "warn",
-        OTEL_SERVICE_NAME: "notebookai-prod",
+        OTEL_SERVICE_NAME: "next-boilerplate-prod",
         SENTRY_DSN: "https://key@sentry.io/123",
         SENTRY_TRACES_SAMPLE_RATE: "0.25",
       });
@@ -51,7 +51,7 @@ describe("observability.config", () => {
       expect(config).toEqual({
         provider: "sentry",
         logLevel: "warn",
-        serviceName: "notebookai-prod",
+        serviceName: "next-boilerplate-prod",
         sentryDsn: "https://key@sentry.io/123",
         sentryTracesSampleRate: 0.25,
         isTest: false,
@@ -70,6 +70,15 @@ describe("observability.config", () => {
       expect(config.provider).toBe("otel");
       expect(config.logLevel).toBe("info");
       expect(config.sentryTracesSampleRate).toBe(1);
+    });
+
+    it("derives default serviceName from NEXT_PUBLIC_APP_NAME when OTEL_SERVICE_NAME is unset", () => {
+      const config = getObservabilityConfig({
+        NODE_ENV: "test",
+        NEXT_PUBLIC_APP_NAME: "Acme Studio",
+      });
+
+      expect(config.serviceName).toBe("acme-studio");
     });
   });
 

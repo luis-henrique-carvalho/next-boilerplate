@@ -9,6 +9,7 @@ import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { loadMessages, pickMessages } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
+import { getAppConfig } from "@/lib/shared/app-config";
 import { getAppUrl } from "@/lib/shared/app-url";
 
 const googleSansFlex = Google_Sans_Flex({
@@ -48,8 +49,9 @@ export async function generateMetadata({
     locale: resolvedLocale,
     namespace: "Landing.metadata",
   });
-  const title = t("title");
-  const description = t("description");
+  const appName = getAppConfig().name;
+  const title = t("title", { appName });
+  const description = t("description", { appName });
 
   return {
     metadataBase: new URL(getAppUrl()),
@@ -66,7 +68,7 @@ export async function generateMetadata({
       title,
       description,
       url: `/${resolvedLocale}`,
-      siteName: "NotebookAi",
+      siteName: appName,
       locale: resolvedLocale === "pt-BR" ? "pt_BR" : "en_US",
       type: "website",
     },

@@ -35,6 +35,7 @@ import { GoogleAuthButton } from "@/features/auth/components/google-auth-button"
 import { UnverifiedEmailAlert } from "@/features/auth/components/unverified-email-alert";
 import { Link, useRouter } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth/auth-client";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 interface SignInFormProps {
   callbackUrl?: string;
@@ -59,6 +60,7 @@ export function SignInForm({
   const [unverifiedEmail, setUnverifiedEmail] = useState<string | null>(null);
   const [isResending, setIsResending] = useState(false);
   const [resendDone, setResendDone] = useState(false);
+  const appName = getAppConfig().name;
 
   const resolver = useMemo(
     () => zodResolver(createSignInSchema((key) => tValidation(key))),
@@ -128,7 +130,7 @@ export function SignInForm({
   return (
     <Card>
       <CardHeader className="text-center">
-        <CardTitle className="text-xl">{t("title")}</CardTitle>
+        <CardTitle className="text-xl">{t("title", { appName })}</CardTitle>
         <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
 

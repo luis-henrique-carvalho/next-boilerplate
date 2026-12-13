@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 
 const DEFAULT_TEST_DATABASE_URL =
-  "postgresql://postgres:postgres@localhost:5437/notebookai_test";
+  "postgresql://postgres:postgres@localhost:5437/next_boilerplate_test";
 const TEST_COMPOSE_FILE = "docker-compose.test.yml";
 
 export function getTestDatabaseUrl() {

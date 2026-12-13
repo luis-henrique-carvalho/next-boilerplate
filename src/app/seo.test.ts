@@ -14,11 +14,11 @@ afterEach(() => {
 
 describe("SEO robots() and sitemap()", () => {
   it("allows public routes, disallows private routes, and sets sitemap URL", () => {
-    process.env.NEXT_PUBLIC_APP_URL = "https://notebookai.example/";
+    process.env.NEXT_PUBLIC_APP_URL = "https://next-boilerplate.example/";
 
     const result = robots();
 
-    expect(result.sitemap).toBe("https://notebookai.example/sitemap.xml");
+    expect(result.sitemap).toBe("https://next-boilerplate.example/sitemap.xml");
     expect(result.rules).toEqual({
       userAgent: "*",
       allow: "/",
@@ -35,27 +35,27 @@ describe("SEO robots() and sitemap()", () => {
   });
 
   it("emits localized public URLs with hreflang alternates in sitemap()", () => {
-    process.env.NEXT_PUBLIC_APP_URL = "https://notebookai.example";
+    process.env.NEXT_PUBLIC_APP_URL = "https://next-boilerplate.example";
 
     const entries = sitemap();
     const urls = entries.map((entry) => entry.url);
 
     expect(urls).toEqual([
-      "https://notebookai.example/en",
-      "https://notebookai.example/pt-BR",
-      "https://notebookai.example/en/terms",
-      "https://notebookai.example/pt-BR/terms",
-      "https://notebookai.example/en/privacy",
-      "https://notebookai.example/pt-BR/privacy",
+      "https://next-boilerplate.example/en",
+      "https://next-boilerplate.example/pt-BR",
+      "https://next-boilerplate.example/en/terms",
+      "https://next-boilerplate.example/pt-BR/terms",
+      "https://next-boilerplate.example/en/privacy",
+      "https://next-boilerplate.example/pt-BR/privacy",
     ]);
 
     expect(entries[0]?.alternates?.languages).toEqual({
-      en: "https://notebookai.example/en",
-      "pt-BR": "https://notebookai.example/pt-BR",
+      en: "https://next-boilerplate.example/en",
+      "pt-BR": "https://next-boilerplate.example/pt-BR",
     });
     expect(entries[2]?.alternates?.languages).toEqual({
-      en: "https://notebookai.example/en/terms",
-      "pt-BR": "https://notebookai.example/pt-BR/terms",
+      en: "https://next-boilerplate.example/en/terms",
+      "pt-BR": "https://next-boilerplate.example/pt-BR/terms",
     });
   });
 

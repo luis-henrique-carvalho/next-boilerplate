@@ -21,6 +21,7 @@ import { getUserEntitlement } from "@/features/billing/server/billing-queries.se
 import dashboardData from "@/features/dashboard/data/dashboard-data.json";
 import { resolveAppLocale, routing } from "@/i18n/routing";
 import { requireAuthenticatedSession } from "@/lib/auth/session.server";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 /**
  * Resolves localized metadata for the protected dashboard route.
@@ -37,7 +38,7 @@ export async function generateMetadata({
   });
 
   return {
-    title: t("title"),
+    title: t("title", { appName: getAppConfig().name }),
     description: t("description"),
   };
 }

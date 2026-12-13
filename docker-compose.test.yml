@@ -1,13 +1,13 @@
-name: notebookai-test
+name: next-boilerplate-test
 
 services:
   postgres-test:
     image: postgres:17-alpine
-    container_name: notebookai-postgres-test
+    container_name: next-boilerplate-postgres-test
     environment:
       POSTGRES_USER: ${POSTGRES_TEST_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_TEST_PASSWORD:-postgres}
-      POSTGRES_DB: ${POSTGRES_TEST_DB:-notebookai_test}
+      POSTGRES_DB: ${POSTGRES_TEST_DB:-next_boilerplate_test}
     ports:
       - "${POSTGRES_TEST_PORT:-5437}:5432"
     tmpfs:
@@ -16,7 +16,7 @@ services:
       test:
         [
           "CMD-SHELL",
-          "pg_isready -U ${POSTGRES_TEST_USER:-postgres} -d ${POSTGRES_TEST_DB:-notebookai_test}",
+          "pg_isready -U ${POSTGRES_TEST_USER:-postgres} -d ${POSTGRES_TEST_DB:-next_boilerplate_test}",
         ]
       interval: 2s
       timeout: 3s

@@ -19,6 +19,7 @@ import { inngest } from "@/lib/inngest/client";
 import { USER_WELCOME_EVENT } from "@/lib/inngest/events";
 import { logger } from "@/lib/observability/logger.server";
 import { resend } from "@/lib/email/resend";
+import { DEFAULT_APP_NAME } from "@/lib/shared/app-config";
 import { createTestDb } from "@/test-utils/postgres-db";
 import {
   resolveLocaleFromRequest,
@@ -137,7 +138,7 @@ describe("auth-emails.server", () => {
       await expect(
         sendVerificationEmailMessage({
           user: { name: "Ada", email: "ada@example.com" },
-          url: "https://app.notebookai.example/api/auth/verify-email?token=secret",
+          url: "https://app.next-boilerplate.example/api/auth/verify-email?token=secret",
         }),
       ).rejects.toThrow(/RESEND_API_KEY/);
 
@@ -173,7 +174,7 @@ describe("auth-emails.server", () => {
       vi.stubEnv("NODE_ENV", "test");
       await sendVerificationEmailMessage({
         user: { name: "Ada", email: "ada@example.com" },
-        url: "https://staging.notebookai.example/api/auth/verify-email?token=remote-secret",
+        url: "https://staging.next-boilerplate.example/api/auth/verify-email?token=remote-secret",
       });
       expect(infoSpy.mock.calls[1]?.[0]).not.toHaveProperty("previewUrl");
     });
@@ -245,12 +246,18 @@ describe("auth-emails.server", () => {
 
       expect(sendSpy).toHaveBeenLastCalledWith(
         expect.objectContaining({
-          subject: enMessages.Auth.emails.verification.subject,
+          subject: enMessages.Auth.emails.verification.subject.replaceAll(
+            "{appName}",
+            DEFAULT_APP_NAME,
+          ),
           html: expect.stringContaining(
             `Hi ${enMessages.Auth.emails.fallbackRecipient},`,
           ),
           text: expect.stringContaining(
-            enMessages.Auth.emails.verification.body,
+            enMessages.Auth.emails.verification.body.replaceAll(
+              "{appName}",
+              DEFAULT_APP_NAME,
+            ),
           ),
         }),
       );
@@ -268,10 +275,16 @@ describe("auth-emails.server", () => {
 
       expect(sendSpy).toHaveBeenLastCalledWith(
         expect.objectContaining({
-          subject: ptBrMessages.Auth.emails.passwordReset.subject,
+          subject: ptBrMessages.Auth.emails.passwordReset.subject.replaceAll(
+            "{appName}",
+            DEFAULT_APP_NAME,
+          ),
           html: expect.stringContaining("Olá, Ada &lt;Admin&gt;,"),
           text: expect.stringContaining(
-            ptBrMessages.Auth.emails.passwordReset.footer,
+            ptBrMessages.Auth.emails.passwordReset.footer.replaceAll(
+              "{appName}",
+              DEFAULT_APP_NAME,
+            ),
           ),
         }),
       );

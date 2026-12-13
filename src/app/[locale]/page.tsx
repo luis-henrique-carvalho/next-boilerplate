@@ -29,6 +29,7 @@ import { LandingHeader } from "@/features/landing/components/landing-header";
 import { Link } from "@/i18n/navigation";
 import { resolveAppLocale } from "@/i18n/routing";
 import { getCurrentSession } from "@/lib/auth/session.server";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 const PREVIEW_ROWS = [
   { key: "sources", icon: FileTextIcon },
@@ -219,7 +220,11 @@ export default async function LocaleHomePage({
                 <CardTitle className="text-xl sm:text-2xl">
                   {tLanding("cta.title")}
                 </CardTitle>
-                <CardDescription>{tLanding("cta.description")}</CardDescription>
+                <CardDescription>
+                  {tLanding("cta.description", {
+                    appName: getAppConfig().name,
+                  })}
+                </CardDescription>
               </div>
               <Button
                 size="lg"

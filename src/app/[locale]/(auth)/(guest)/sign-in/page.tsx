@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SignInForm } from "@/features/auth/components/sign-in-form";
 import { resolveAppLocale } from "@/i18n/routing";
+import { getAppConfig } from "@/lib/shared/app-config";
 
 /**
  * Resolves localized metadata for the sign-in route.
@@ -19,7 +20,7 @@ export async function generateMetadata({
   });
 
   return {
-    title: t("title"),
+    title: t("title", { appName: getAppConfig().name }),
     description: t("description"),
   };
 }
